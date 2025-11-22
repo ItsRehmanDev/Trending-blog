@@ -1,0 +1,259 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 80 20% 97%;
+    --foreground: 80 10% 10%;
+    --card: 80 20% 98%;
+    --card-foreground: 80 10% 10%;
+    --popover: 80 20% 98%;
+    --popover-foreground: 80 10% 10%;
+    --primary: 80 20% 45%;
+    --primary-foreground: 80 5% 98%;
+    --secondary: 80 15% 88%;
+    --secondary-foreground: 80 10% 15%;
+    --muted: 80 15% 90%;
+    --muted-foreground: 80 8% 40%;
+    --accent: 80 15% 88%;
+    --accent-foreground: 80 10% 15%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 80 5% 98%;
+    --border: 80 15% 85%;
+    --input: 80 15% 85%;
+    --ring: 80 20% 45%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 80 15% 8%;
+    --foreground: 80 5% 95%;
+    --card: 80 15% 10%;
+    --card-foreground: 80 5% 95%;
+    --popover: 80 15% 10%;
+    --popover-foreground: 80 5% 95%;
+    --primary: 80 20% 60%;
+    --primary-foreground: 80 10% 10%;
+    --secondary: 80 10% 18%;
+    --secondary-foreground: 80 5% 95%;
+    --muted: 80 10% 18%;
+    --muted-foreground: 80 5% 60%;
+    --accent: 80 10% 18%;
+    --accent-foreground: 80 5% 95%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 80 5% 95%;
+    --border: 80 10% 18%;
+    --input: 80 10% 18%;
+    --ring: 80 20% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .glass-morphism {
+    @apply backdrop-blur-md bg-white/30 dark:bg-black/30 border border-white/20 dark:border-white/10;
+  }
+  
+  .glass-card {
+    @apply backdrop-blur-lg bg-white/40 dark:bg-gray-900/40 border border-white/20 dark:border-gray-700/30 shadow-xl;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-sage;
+  }
+
+  .hover-lift {
+    @apply transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl;
+  }
+
+  .smooth-transition {
+    @apply transition-all duration-500 ease-in-out;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-sage-lightest dark:bg-gray-900;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-sage rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-sage-light;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Selection */
+::selection {
+  @apply bg-sage-light text-white;
+}
+
+/* Reading progress bar */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #778873, #A1BC98, #D2DCB6);
+  z-index: 9999;
+  transition: width 0.1s ease-out;
+}
+
+/* Floating particles */
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Magnetic hover effect */
+.magnetic {
+  transition: transform 0.2s ease-out;
+}
+
+/* Code block styling */
+.prose pre {
+  @apply bg-gray-900 rounded-lg p-4 overflow-x-auto;
+}
+
+.prose code {
+  @apply bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded text-sm;
+}
+
+/* Tiptap editor styles */
+.ProseMirror {
+  @apply min-h-[300px] outline-none p-4;
+}
+
+.ProseMirror > * + * {
+  @apply mt-3;
+}
+
+.ProseMirror h1 {
+  @apply text-4xl font-bold;
+}
+
+.ProseMirror h2 {
+  @apply text-3xl font-bold;
+}
+
+.ProseMirror h3 {
+  @apply text-2xl font-bold;
+}
+
+.ProseMirror code {
+  @apply bg-gray-100 dark:bg-gray-800 px-1 rounded text-sm;
+}
+
+.ProseMirror pre {
+  @apply bg-gray-900 text-white p-4 rounded-lg overflow-x-auto;
+}
+
+.ProseMirror blockquote {
+  @apply border-l-4 border-sage pl-4 italic;
+}
+
+/* Tag cloud animation */
+@keyframes tagFloat {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(10px, -10px) rotate(5deg); }
+  50% { transform: translate(-5px, -20px) rotate(-5deg); }
+  75% { transform: translate(-10px, -10px) rotate(3deg); }
+}
+
+.tag-cloud-item {
+  animation: tagFloat 10s ease-in-out infinite;
+}
+
+/* Story mode styles */
+.story-slide {
+  @apply min-h-screen flex items-center justify-center p-8;
+  scroll-snap-align: start;
+}
+
+.story-container {
+  scroll-snap-type: y mandatory;
+  overflow-y: scroll;
+  height: 100vh;
+}
+
+/* Badge glow */
+.badge-glow {
+  animation: badgeGlow 2s ease-in-out infinite;
+}
+
+@keyframes badgeGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(119, 136, 115, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(119, 136, 115, 0.8), 0 0 30px rgba(161, 188, 152, 0.5);
+  }
+}
+
+/* Heatmap gradient */
+.heatmap-cell {
+  @apply transition-all duration-300 cursor-pointer;
+}
+
+.heatmap-cell:hover {
+  @apply scale-110 shadow-lg;
+}
+
+/* Loading spinner */
+.spinner {
+  border: 3px solid rgba(119, 136, 115, 0.1);
+  border-radius: 50%;
+  border-top: 3px solid #778873;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Ripple effect */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.ripple:active::after {
+  width: 300px;
+  height: 300px;
+}
