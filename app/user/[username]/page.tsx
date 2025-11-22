@@ -166,6 +166,55 @@ export default function UserProfilePage() {
             </div>
           </div>
 
+          {/* Dashboard Section - Only visible to profile owner */}
+          {isOwnProfile && (
+            <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl p-8 border border-sage-200 dark:border-sage-800 mb-12">
+              <h2 className="text-2xl font-bold text-sage-800 dark:text-sage-100 mb-6">
+                Quick Actions
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Link href="/create-post">
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    className="bg-gradient-to-br from-sage-500 to-sage-600 rounded-xl p-6 text-white cursor-pointer shadow-lg"
+                  >
+                    <FaPlus className="text-3xl mb-3" />
+                    <h3 className="font-bold text-lg">Create New Post</h3>
+                    <p className="text-sage-100 text-sm mt-2">
+                      Write and publish a new blog post
+                    </p>
+                  </motion.div>
+                </Link>
+
+                <Link href="/dashboard">
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 text-white cursor-pointer shadow-lg"
+                  >
+                    <FaFileAlt className="text-3xl mb-3" />
+                    <h3 className="font-bold text-lg">Dashboard</h3>
+                    <p className="text-blue-100 text-sm mt-2">
+                      Manage all your posts and content
+                    </p>
+                  </motion.div>
+                </Link>
+
+                <Link href="/search">
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 text-white cursor-pointer shadow-lg"
+                  >
+                    <FaHeart className="text-3xl mb-3" />
+                    <h3 className="font-bold text-lg">Explore Posts</h3>
+                    <p className="text-purple-100 text-sm mt-2">
+                      Discover and read other posts
+                    </p>
+                  </motion.div>
+                </Link>
+              </div>
+            </div>
+          )}
+
           {/* User Posts */}
           <div>
             <h2 className="text-2xl font-bold text-sage-800 dark:text-sage-100 mb-6">
