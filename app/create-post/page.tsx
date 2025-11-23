@@ -250,7 +250,7 @@ export default function CreatePostPage() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="bg-sage-600 hover:bg-sage-700 text-white px-8"
+                className="bg-gradient-to-r from-sage-600 to-sage-700 hover:from-sage-700 hover:to-sage-800 text-white px-8 py-3 font-semibold shadow-lg"
               >
                 {loading ? "Publishing..." : "Publish Post"}
               </Button>
@@ -258,7 +258,7 @@ export default function CreatePostPage() {
                 type="button"
                 variant="outline"
                 onClick={() => router.back()}
-                className="border-sage-300 dark:border-sage-700"
+                className="border-sage-400 dark:border-sage-600 text-sage-700 dark:text-sage-300 px-8 py-3"
               >
                 Cancel
               </Button>
