@@ -13,6 +13,9 @@ export interface IPost {
   metaDescription: string;
   metaKeywords: string[];
   status: "draft" | "published" | "scheduled";
+  approved: boolean;
+  approvedBy?: mongoose.Types.ObjectId;
+  approvedAt?: Date;
   scheduledFor?: Date;
   views: number;
   likes: number;
@@ -87,6 +90,17 @@ const PostSchema = new Schema<IPost>(
       type: String,
       enum: ["draft", "published", "scheduled"],
       default: "draft",
+    },
+    approved: {
+      type: Boolean,
+      default: false,
+    },
+    approvedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+    },
+    approvedAt: {
+      type: Date,
     },
     scheduledFor: {
       type: Date,

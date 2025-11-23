@@ -26,6 +26,11 @@ export async function GET(request: NextRequest) {
 
     const query: any = { status };
 
+    // Only show approved posts to public, show all to admin
+    if (status === "published") {
+      query.approved = true;
+    }
+
     if (category) {
       query.category = category;
     }

@@ -1,22 +1,33 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { FaBars, FaTimes, FaPlus, FaList, FaTags, FaChartBar, FaHome } from 'react-icons/fa';
-import CreatePost from '@/components/admin/CreatePost';
-import ManageCategories from '@/components/admin/ManageCategories';
-import Analytics from '@/components/admin/Analytics';
-import Link from 'next/link';
+import { useState } from "react";
+import { motion } from "framer-motion";
+import {
+  FaBars,
+  FaTimes,
+  FaPlus,
+  FaList,
+  FaTags,
+  FaChartBar,
+  FaHome,
+  FaClock,
+} from "react-icons/fa";
+import CreatePost from "@/components/admin/CreatePost";
+import ManageCategories from "@/components/admin/ManageCategories";
+import Analytics from "@/components/admin/Analytics";
+import PendingPosts from "@/components/admin/PendingPosts";
+import Link from "next/link";
 
 export default function AdminPage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [activeTab, setActiveTab] = useState('create');
+  const [activeTab, setActiveTab] = useState("create");
 
   const menuItems = [
-    { id: 'create', label: 'Create Post', icon: <FaPlus /> },
-    { id: 'posts', label: 'Manage Posts', icon: <FaList /> },
-    { id: 'categories', label: 'Categories', icon: <FaTags /> },
-    { id: 'analytics', label: 'Analytics', icon: <FaChartBar /> },
+    { id: "create", label: "Create Post", icon: <FaPlus /> },
+    { id: "pending", label: "Pending Posts", icon: <FaClock /> },
+    { id: "posts", label: "Manage Posts", icon: <FaList /> },
+    { id: "categories", label: "Categories", icon: <FaTags /> },
+    { id: "analytics", label: "Analytics", icon: <FaChartBar /> },
   ];
 
   return (
@@ -53,8 +64,8 @@ export default function AdminPage() {
                 onClick={() => setActiveTab(item.id)}
                 className={`w-full px-4 py-3 rounded-lg flex items-center gap-3 transition-all ${
                   activeTab === item.id
-                    ? 'bg-sage text-white'
-                    : 'hover:bg-sage-lightest'
+                    ? "bg-sage text-white"
+                    : "hover:bg-sage-lightest"
                 }`}
               >
                 {item.icon}
@@ -66,7 +77,11 @@ export default function AdminPage() {
       </motion.aside>
 
       {/* Main Content */}
-      <div className={`transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : 'ml-0'}`}>
+      <div
+        className={`transition-all duration-300 ${
+          sidebarOpen ? "lg:ml-64" : "ml-0"
+        }`}
+      >
         {/* Header */}
         <header className="bg-white dark:bg-gray-800 shadow-sm p-4 flex items-center justify-between sticky top-0 z-40">
           <button
@@ -77,7 +92,7 @@ export default function AdminPage() {
           </button>
 
           <h2 className="text-2xl font-bold">
-            {menuItems.find(item => item.id === activeTab)?.label}
+            {menuItems.find((item) => item.id === activeTab)?.label}
           </h2>
 
           <div className="w-10" />
@@ -91,10 +106,11 @@ export default function AdminPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
           >
-            {activeTab === 'create' && <CreatePost />}
-            {activeTab === 'categories' && <ManageCategories />}
-            {activeTab === 'analytics' && <Analytics />}
-            {activeTab === 'posts' && (
+            {activeTab === "create" && <CreatePost />}
+            {activeTab === "pending" && <PendingPosts />}
+            {activeTab === "categories" && <ManageCategories />}
+            {activeTab === "analytics" && <Analytics />}
+            {activeTab === "posts" && (
               <div className="text-center py-20">
                 <h3 className="text-3xl font-bold text-muted-foreground">
                   Manage Posts - Coming Soon

@@ -1,0 +1,72 @@
+import { NextRequest, NextResponse } from "next/server";
+import connectDB from "@/lib/mongodb";
+import Post from "@/models/Post";
+import User from "@/models/User";
+import { authMiddleware } from "@/lib/middleware";
+
+export async function POST(request: NextRequest) {
+  try {
+    const userId = await authMiddleware(request);
+    if (!userId || typeof userId !== "string") {
+      return userId as NextResponse;
+    }
+
+    await connectDB();
+
+    // Check if user is admin
+    const user = await User.findById(userId);
+    if (!user || user.role !== "admin") {
+      return NextResponse.json(
+        { error: "Unauthorized - Admin access required" },
+        { status: 403 }
+      );
+    }
+
+    const { postId, action } = await request.json();
+
+    if (!postId || !action) {
+      return NextResponse.json(
+        { error: "Post ID and action required" },
+        { status: 400 }
+      );
+    }
+
+    const post = await Post.findById(postId);
+    if (!post) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+
+    if (action === "approve") {
+      post.approved = true;
+      post.approvedBy = userId;
+      post.approvedAt = new Date();
+      if (post.status === "draft") {
+        post.status = "published";
+        post.publishedAt = new Date();
+      }
+      await post.save();
+
+      return NextResponse.json({
+        message: "Post approved successfully",
+        post,
+      });
+    } else if (action === "decline") {
+      post.approved = false;
+      post.status = "draft";
+      await post.save();
+
+      return NextResponse.json({
+        message: "Post declined successfully",
+        post,
+      });
+    } else {
+      return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+    }
+  } catch (error) {
+    console.error("Approve/decline post error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
