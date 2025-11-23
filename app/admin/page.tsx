@@ -16,6 +16,7 @@ import CreatePost from "@/components/admin/CreatePost";
 import ManageCategories from "@/components/admin/ManageCategories";
 import Analytics from "@/components/admin/Analytics";
 import PendingPosts from "@/components/admin/PendingPosts";
+import ManagePosts from "@/components/admin/ManagePosts";
 import Link from "next/link";
 
 export default function AdminPage() {
@@ -110,13 +111,7 @@ export default function AdminPage() {
             {activeTab === "pending" && <PendingPosts />}
             {activeTab === "categories" && <ManageCategories />}
             {activeTab === "analytics" && <Analytics />}
-            {activeTab === "posts" && (
-              <div className="text-center py-20">
-                <h3 className="text-3xl font-bold text-muted-foreground">
-                  Manage Posts - Coming Soon
-                </h3>
-              </div>
-            )}
+            {activeTab === "posts" && <ManagePosts />}
           </motion.div>
         </main>
       </div>

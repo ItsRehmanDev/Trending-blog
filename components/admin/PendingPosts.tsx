@@ -50,18 +50,21 @@ export default function PendingPosts() {
       const res = await fetch("/api/admin/posts/approve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ postId, action: "approve" }),
       });
+
+      const data = await res.json();
 
       if (res.ok) {
         toast.success("Post approved successfully!");
         fetchPendingPosts();
       } else {
-        toast.error("Failed to approve post");
+        toast.error(data.error || "Failed to approve post");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Approve error:", error);
-      toast.error("An error occurred");
+      toast.error(error.message || "An error occurred");
     }
   };
 
@@ -70,18 +73,21 @@ export default function PendingPosts() {
       const res = await fetch("/api/admin/posts/approve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ postId, action: "decline" }),
       });
+
+      const data = await res.json();
 
       if (res.ok) {
         toast.success("Post declined");
         fetchPendingPosts();
       } else {
-        toast.error("Failed to decline post");
+        toast.error(data.error || "Failed to decline post");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Decline error:", error);
-      toast.error("An error occurred");
+      toast.error(error.message || "An error occurred");
     }
   };
 

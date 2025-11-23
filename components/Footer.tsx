@@ -25,7 +25,7 @@ export default function Footer() {
                 className="flex items-center gap-2 mb-3 sm:mb-4 cursor-pointer"
               >
                 <FaBlog className="text-2xl sm:text-3xl text-primary-100" />
-                <span className="text-xl sm:text-2xl font-bold">
+                <span className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-white via-primary-50 to-primary-100 bg-clip-text text-transparent">
                   TrendingBlog
                 </span>
               </motion.div>

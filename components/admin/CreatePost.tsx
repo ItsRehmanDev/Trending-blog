@@ -83,8 +83,8 @@ export default function CreatePost() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
+        credentials: "include",
         body: JSON.stringify({
           title,
           content,
@@ -97,16 +97,17 @@ export default function CreatePost() {
         }),
       });
 
+      const data = await res.json();
+
       if (res.ok) {
         toast.success("Post created successfully!");
         resetForm();
       } else {
-        const error = await res.json();
-        toast.error(error.error || "Failed to create post");
+        toast.error(data.error || "Failed to create post");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating post:", error);
-      toast.error("An error occurred");
+      toast.error(error.message || "An error occurred");
     } finally {
       setLoading(false);
     }
