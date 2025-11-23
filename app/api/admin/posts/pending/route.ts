@@ -22,8 +22,11 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Get all pending posts (not approved)
-    const pendingPosts = await Post.find({ approved: false })
+    // Get all pending posts (not approved and not reviewed)
+    const pendingPosts = await Post.find({
+      approved: false,
+      $or: [{ reviewed: { $exists: false } }, { reviewed: false }],
+    })
       .populate("author", "username avatar email")
       .populate("category", "name slug color")
       .sort({ createdAt: -1 })

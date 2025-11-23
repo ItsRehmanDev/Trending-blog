@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import Tooltip from "@/components/ui/tooltip";
 import toast from "react-hot-toast";
 import RichTextEditor from "./RichTextEditor";
 
@@ -136,7 +137,10 @@ export default function CreatePost() {
               className="space-y-6"
             >
               <div>
-                <label className="block font-semibold mb-2">Title *</label>
+                <label className="block font-semibold mb-2">
+                  Title *
+                  <Tooltip text="The main heading of your post. Make it catchy and descriptive!" />
+                </label>
                 <Input
                   type="text"
                   value={title}
@@ -148,13 +152,17 @@ export default function CreatePost() {
               </div>
 
               <div>
-                <label className="block font-semibold mb-2">Content *</label>
+                <label className="block font-semibold mb-2">
+                  Content *
+                  <Tooltip text="Write your article content here. Use the rich text editor for formatting, adding images, code blocks, and more." />
+                </label>
                 <RichTextEditor value={content} onChange={setContent} />
               </div>
 
               <div>
                 <label className="block font-semibold mb-2">
                   Excerpt / Summary
+                  <Tooltip text="A brief description that appears in search results and post previews. Auto-generate from content or write your own." />
                 </label>
                 <Textarea
                   value={metaDescription}
@@ -179,7 +187,10 @@ export default function CreatePost() {
         <div className="space-y-6">
           {/* Thumbnail Upload */}
           <Card className="p-6">
-            <h3 className="font-bold mb-4">Featured Image *</h3>
+            <h3 className="font-bold mb-4">
+              Featured Image *
+              <Tooltip text="Upload a high-quality image that represents your post. Recommended size: 1200x630px" />
+            </h3>
             <div
               {...getRootProps()}
               className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all ${
@@ -208,7 +219,10 @@ export default function CreatePost() {
 
           {/* Category */}
           <Card className="p-6">
-            <h3 className="font-bold mb-4">Category *</h3>
+            <h3 className="font-bold mb-4">
+              Category *
+              <Tooltip text="Select the category that best fits your post content" />
+            </h3>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}

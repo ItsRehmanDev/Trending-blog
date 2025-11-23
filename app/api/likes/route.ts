@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
 import Like from "@/models/Like";
 import Post from "@/models/Post";
+import mongoose from "mongoose";
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,6 +21,11 @@ export async function POST(request: NextRequest) {
 
     if (!postId) {
       return NextResponse.json({ error: "Post ID required" }, { status: 400 });
+    }
+
+    // Validate if postId is a valid MongoDB ObjectId
+    if (!mongoose.Types.ObjectId.isValid(postId)) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
     }
 
     // Get post to find author
@@ -89,6 +95,11 @@ export async function GET(request: NextRequest) {
     const userId = (session.user as any).id;
 
     if (!postId) {
+      return NextResponse.json({ liked: false });
+    }
+
+    // Validate if postId is a valid MongoDB ObjectId
+    if (!mongoose.Types.ObjectId.isValid(postId)) {
       return NextResponse.json({ liked: false });
     }
 

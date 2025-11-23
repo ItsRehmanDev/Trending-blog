@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
 import Comment from "@/models/Comment";
+import mongoose from "mongoose";
 
 export async function GET(request: NextRequest) {
   try {
@@ -16,6 +17,11 @@ export async function GET(request: NextRequest) {
         { error: "Post ID is required" },
         { status: 400 }
       );
+    }
+
+    // Validate if postId is a valid MongoDB ObjectId
+    if (!mongoose.Types.ObjectId.isValid(postId)) {
+      return NextResponse.json([], { status: 200 });
     }
 
     const comments = await Comment.find({ post: postId, parentComment: null })

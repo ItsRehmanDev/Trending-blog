@@ -29,9 +29,14 @@ export default function PostPage() {
   useEffect(() => {
     if (slug) {
       fetchPost();
-      fetchComments();
     }
   }, [slug]);
+
+  useEffect(() => {
+    if (post?._id) {
+      fetchComments();
+    }
+  }, [post]);
 
   useEffect(() => {
     if (post) {
@@ -53,7 +58,7 @@ export default function PostPage() {
 
   const fetchComments = async () => {
     try {
-      const res = await fetch(`/api/comments?postId=${slug}`);
+      const res = await fetch(`/api/comments?postId=${post._id}`);
       const data = await res.json();
       setComments(data);
     } catch (error) {

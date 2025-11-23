@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
 
     if (action === "approve") {
       post.approved = true;
+      post.reviewed = true;
       post.approvedBy = userId;
       post.approvedAt = new Date();
       if (post.status === "draft") {
@@ -52,6 +53,7 @@ export async function POST(request: NextRequest) {
       });
     } else if (action === "decline") {
       post.approved = false;
+      post.reviewed = true;
       post.status = "draft";
       await post.save();
 

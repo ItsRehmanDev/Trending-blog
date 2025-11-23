@@ -58,8 +58,8 @@ export default function Navbar() {
               whileHover={{ scale: 1.05 }}
               className="flex items-center gap-2"
             >
-              <FaBlog className="text-2xl sm:text-3xl text-sage-600 dark:text-sage-400" />
-              <span className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-sage-600 via-sage-700 to-sage-800 dark:from-sage-400 dark:via-sage-500 dark:to-sage-600 bg-clip-text text-transparent">
+              <FaBlog className="text-2xl sm:text-3xl text-sage" />
+              <span className="text-xl sm:text-2xl font-bold text-gradient">
                 TrendingBlog
               </span>
             </motion.div>
@@ -140,6 +140,15 @@ export default function Navbar() {
                               ? "Admin Panel"
                               : "Dashboard"}
                           </span>
+                        </div>
+                      </Link>
+                      <Link
+                        href="/settings"
+                        onClick={() => setShowUserMenu(false)}
+                      >
+                        <div className="px-4 py-3 hover:bg-sage-100 dark:hover:bg-sage-900/30 flex items-center gap-3 cursor-pointer text-sage-800 dark:text-white transition-colors">
+                          <FaUser className="text-sage-600 dark:text-sage-300" />
+                          <span>Settings</span>
                         </div>
                       </Link>
                       <Link
