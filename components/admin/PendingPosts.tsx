@@ -100,7 +100,9 @@ export default function PendingPosts() {
         <h3 className="text-2xl font-bold text-sage-800 dark:text-white mb-2">
           No Pending Posts
         </h3>
-        <p className="text-sage-600 dark:text-sage-300">All posts have been reviewed!</p>
+        <p className="text-sage-600 dark:text-sage-300">
+          All posts have been reviewed!
+        </p>
       </div>
     );
   }
