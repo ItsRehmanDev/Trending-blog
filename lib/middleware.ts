@@ -14,7 +14,10 @@ export const authMiddleware = async (request: NextRequest) => {
       secret: process.env.NEXTAUTH_SECRET,
     });
 
+    console.log("Auth middleware - token:", token ? "Found" : "Not found");
+
     if (token?.id) {
+      console.log("Auth middleware - User ID:", token.id);
       return token.id as string;
     }
 
@@ -30,6 +33,7 @@ export const authMiddleware = async (request: NextRequest) => {
       }
     }
 
+    console.log("Auth middleware - No valid token found");
     return NextResponse.json(
       { error: "Unauthorized - Please login" },
       { status: 401 }

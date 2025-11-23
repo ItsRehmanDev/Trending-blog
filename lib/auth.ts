@@ -49,6 +49,7 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id;
         token.role = (user as any).role;
         token.avatar = (user as any).avatar;
+        token.username = user.name;
       }
       return token;
     },
@@ -57,6 +58,7 @@ export const authOptions: NextAuthOptions = {
         (session.user as any).id = token.id;
         (session.user as any).role = token.role;
         (session.user as any).avatar = token.avatar;
+        (session.user as any).username = token.username;
       }
       return session;
     },
