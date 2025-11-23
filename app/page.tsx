@@ -118,29 +118,29 @@ export default function HomePage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
+      <section className="relative min-h-[70vh] sm:min-h-[80vh] lg:min-h-[90vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-sage opacity-20" />
 
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="container mx-auto px-4 z-10 text-center"
+          className="container mx-auto px-4 sm:px-6 lg:px-8 z-10 text-center"
         >
           <motion.h1
             initial={{ scale: 0.9 }}
             animate={{ scale: 1 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-6xl md:text-8xl font-bold mb-6"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold mb-4 sm:mb-6"
           >
-            <span className="text-gradient">NextGen</span> Blog
+            <span className="text-gradient">Trending</span>Blog
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto"
+            className="text-base sm:text-lg md:text-xl lg:text-2xl text-muted-foreground mb-6 sm:mb-8 max-w-sm sm:max-w-xl lg:max-w-2xl mx-auto px-4"
           >
             Experience the future of blogging with AI-powered features, stunning
             animations, and modern design
@@ -151,7 +151,7 @@ export default function HomePage() {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 bg-sage text-white rounded-full font-semibold text-lg flex items-center gap-2 mx-auto hover-lift ripple"
+                className="px-6 sm:px-8 py-3 sm:py-4 bg-sage text-white rounded-full font-semibold text-base sm:text-lg flex items-center gap-2 mx-auto hover-lift ripple shadow-lg hover:shadow-xl transition-all"
               >
                 Explore Posts
                 <FaArrowRight />
@@ -165,20 +165,22 @@ export default function HomePage() {
       </section>
 
       {/* Categories Section */}
-      <section className="py-20 container mx-auto px-4">
+      <section className="py-12 sm:py-16 lg:py-20 container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12"
+          className="text-center mb-8 sm:mb-10 lg:mb-12"
         >
-          <h2 className="text-4xl font-bold mb-4">Explore Categories</h2>
-          <p className="text-muted-foreground">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4">
+            Explore Categories
+          </h2>
+          <p className="text-muted-foreground text-sm sm:text-base lg:text-lg">
             Discover content that interests you
           </p>
         </motion.div>
 
-        <div className="flex flex-wrap gap-4 justify-center">
+        <div className="flex flex-wrap gap-2 sm:gap-3 lg:gap-4 justify-center max-w-4xl mx-auto">
           {Array.isArray(categories) &&
             categories.map((category, index) => (
               <motion.div
@@ -192,7 +194,7 @@ export default function HomePage() {
               >
                 <Link href={`/category/${category.slug}`}>
                   <div
-                    className="px-6 py-3 rounded-full font-semibold cursor-pointer glass-card"
+                    className="px-4 sm:px-5 lg:px-6 py-2 sm:py-2.5 lg:py-3 rounded-full font-semibold cursor-pointer glass-card text-sm sm:text-base shadow-md hover:shadow-lg transition-all"
                     style={{ borderColor: category.color }}
                   >
                     {category.name}
@@ -205,18 +207,18 @@ export default function HomePage() {
 
       {/* Featured Posts */}
       {featuredPosts.length > 0 && (
-        <section className="py-20 bg-sage-lightest/30 dark:bg-gray-800/30">
-          <div className="container mx-auto px-4">
+        <section className="py-12 sm:py-16 lg:py-20 bg-sage-lightest/30 dark:bg-gray-800/30">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
             <motion.h2
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
-              className="text-4xl font-bold mb-12 text-center"
+              className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-8 sm:mb-10 lg:mb-12 text-center"
             >
               Featured Posts
             </motion.h2>
 
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {Array.isArray(featuredPosts) &&
                 featuredPosts.map((post, index) => (
                   <motion.div
@@ -226,11 +228,11 @@ export default function HomePage() {
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.2 }}
                     whileHover={{ y: -10 }}
-                    className="glass-card rounded-xl overflow-hidden group cursor-pointer"
+                    className="glass-card rounded-2xl overflow-hidden group cursor-pointer shadow-lg hover:shadow-2xl transition-all"
                   >
                     <Link href={`/post/${post.slug}`} className="block">
                       <>
-                        <div className="relative h-64 overflow-hidden">
+                        <div className="relative h-48 sm:h-56 lg:h-64 overflow-hidden">
                           <Image
                             src={post.thumbnail}
                             alt={post.title}
@@ -238,7 +240,7 @@ export default function HomePage() {
                             className="object-cover group-hover:scale-110 transition-transform duration-500"
                           />
                           <div
-                            className="absolute top-4 right-4 px-3 py-1 rounded-full text-sm font-semibold"
+                            className="absolute top-3 sm:top-4 right-3 sm:right-4 px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-semibold shadow-lg"
                             style={{
                               backgroundColor: post.category.color,
                               color: "white",
@@ -248,16 +250,16 @@ export default function HomePage() {
                           </div>
                         </div>
 
-                        <div className="p-6">
-                          <h3 className="text-2xl font-bold mb-3 group-hover:text-sage transition-colors">
+                        <div className="p-4 sm:p-5 lg:p-6">
+                          <h3 className="text-lg sm:text-xl lg:text-2xl font-bold mb-2 sm:mb-3 group-hover:text-sage transition-colors line-clamp-2">
                             {post.title}
                           </h3>
-                          <p className="text-muted-foreground mb-4 line-clamp-2">
+                          <p className="text-muted-foreground mb-3 sm:mb-4 line-clamp-2 text-sm sm:text-base">
                             {post.excerpt}
                           </p>
 
-                          <div className="flex items-center justify-between text-sm text-muted-foreground">
-                            <div className="flex items-center gap-4">
+                          <div className="flex items-center justify-between text-xs sm:text-sm text-muted-foreground">
+                            <div className="flex items-center gap-2 sm:gap-4">
                               <span className="flex items-center gap-1">
                                 <FaClock /> {post.readingTime} min
                               </span>
@@ -280,17 +282,17 @@ export default function HomePage() {
       )}
 
       {/* Recent Posts */}
-      <section className="py-20 container mx-auto px-4">
+      <section className="py-12 sm:py-16 lg:py-20 container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         <motion.h2
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="text-4xl font-bold mb-12 text-center"
+          className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-8 sm:mb-10 lg:mb-12 text-center"
         >
           Recent Posts
         </motion.h2>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {Array.isArray(posts) &&
             posts.map((post, index) => (
               <motion.div
@@ -300,11 +302,11 @@ export default function HomePage() {
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ y: -5, scale: 1.02 }}
-                className="glass-card rounded-xl overflow-hidden group cursor-pointer shadow-lg hover:shadow-2xl transition-shadow"
+                className="glass-card rounded-2xl overflow-hidden group cursor-pointer shadow-lg hover:shadow-2xl transition-all"
               >
                 <Link href={`/post/${post.slug}`} className="block">
                   <>
-                    <div className="relative h-48 overflow-hidden">
+                    <div className="relative h-44 sm:h-48 lg:h-52 overflow-hidden">
                       <Image
                         src={post.thumbnail}
                         alt={post.title}
@@ -313,17 +315,21 @@ export default function HomePage() {
                       />
                     </div>
 
-                    <div className="p-6">
-                      <h3 className="text-xl font-bold mb-2 group-hover:text-sage transition-colors line-clamp-2">
+                    <div className="p-4 sm:p-5 lg:p-6">
+                      <h3 className="text-lg sm:text-xl font-bold mb-2 group-hover:text-sage transition-colors line-clamp-2">
                         {post.title}
                       </h3>
-                      <p className="text-muted-foreground mb-4 line-clamp-2 text-sm">
+                      <p className="text-muted-foreground mb-3 sm:mb-4 line-clamp-2 text-sm">
                         {post.excerpt}
                       </p>
 
-                      <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span>{post.author.username}</span>
-                        <span>{post.readingTime} min read</span>
+                      <div className="flex items-center justify-between text-xs sm:text-sm text-muted-foreground">
+                        <span className="truncate mr-2">
+                          {post.author.username}
+                        </span>
+                        <span className="whitespace-nowrap">
+                          {post.readingTime} min read
+                        </span>
                       </div>
                     </div>
                   </>

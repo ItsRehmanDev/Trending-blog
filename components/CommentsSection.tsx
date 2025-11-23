@@ -128,11 +128,11 @@ export default function CommentsSection({ postId }: CommentProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={`${
-        isReply ? "ml-12 mt-4" : "mt-6"
-      } bg-white dark:bg-gray-800 rounded-lg p-4 border border-sage-200 dark:border-sage-700`}
+        isReply ? "ml-6 sm:ml-8 md:ml-12 mt-3 sm:mt-4" : "mt-4 sm:mt-6"
+      } bg-white dark:bg-gray-800 rounded-lg sm:rounded-xl p-3 sm:p-4 border border-sage-200 dark:border-sage-700 shadow-sm hover:shadow-md transition-shadow`}
     >
-      <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
+      <div className="flex items-start gap-2 sm:gap-3">
+        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden flex-shrink-0">
           <Image
             src={
               comment.author.avatar ||
@@ -144,22 +144,24 @@ export default function CommentsSection({ postId }: CommentProps) {
             className="object-cover"
           />
         </div>
-        <div className="flex-1">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-semibold text-sage-800 dark:text-sage-100">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
+            <span className="font-semibold text-sm sm:text-base text-sage-800 dark:text-sage-100 truncate">
               {comment.author.username}
             </span>
-            <span className="text-xs text-sage-500">
+            <span className="text-xs text-sage-500 whitespace-nowrap">
               {new Date(comment.createdAt).toLocaleDateString()}
             </span>
           </div>
-          <p className="text-sage-700 dark:text-sage-300">{comment.content}</p>
+          <p className="text-sm sm:text-base text-sage-700 dark:text-sage-300 break-words">
+            {comment.content}
+          </p>
           {!isReply && (
             <button
               onClick={() =>
                 setReplyTo(replyTo === comment._id ? null : comment._id)
               }
-              className="mt-2 text-sm text-sage-600 dark:text-sage-400 hover:text-sage-800 dark:hover:text-sage-200 flex items-center gap-1"
+              className="mt-2 text-xs sm:text-sm text-sage-600 dark:text-sage-400 hover:text-sage-800 dark:hover:text-sage-200 flex items-center gap-1 font-medium transition-colors"
             >
               <FaReply /> Reply
             </button>
@@ -168,19 +170,19 @@ export default function CommentsSection({ postId }: CommentProps) {
       </div>
 
       {replyTo === comment._id && (
-        <div className="mt-4 ml-12">
+        <div className="mt-3 sm:mt-4 ml-6 sm:ml-8 md:ml-12">
           <textarea
             value={replyContent}
             onChange={(e) => setReplyContent(e.target.value)}
             placeholder="Write a reply..."
-            className="w-full px-4 py-2 rounded-lg border border-sage-300 dark:border-sage-700 bg-white dark:bg-gray-900 text-sage-800 dark:text-sage-100 resize-none"
+            className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-sage-300 dark:border-sage-700 bg-white dark:bg-gray-900 text-sage-800 dark:text-sage-100 resize-none text-sm sm:text-base focus:ring-2 focus:ring-sage-500 focus:border-transparent transition-all"
             rows={3}
           />
-          <div className="flex gap-2 mt-2">
+          <div className="flex gap-2 mt-2 sm:mt-3">
             <button
               onClick={() => handleSubmitReply(comment._id)}
               disabled={loading}
-              className="px-4 py-2 bg-sage-600 hover:bg-sage-700 text-white rounded-lg text-sm font-medium"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 bg-sage-600 hover:bg-sage-700 text-white rounded-lg text-xs sm:text-sm font-medium shadow-md hover:shadow-lg transition-all disabled:opacity-50"
             >
               {loading ? "Posting..." : "Post Reply"}
             </button>
@@ -189,7 +191,7 @@ export default function CommentsSection({ postId }: CommentProps) {
                 setReplyTo(null);
                 setReplyContent("");
               }}
-              className="px-4 py-2 bg-sage-100 dark:bg-sage-900 text-sage-700 dark:text-sage-300 rounded-lg text-sm font-medium"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 bg-sage-100 dark:bg-sage-900 text-sage-700 dark:text-sage-300 rounded-lg text-xs sm:text-sm font-medium hover:bg-sage-200 dark:hover:bg-sage-800 transition-colors"
             >
               Cancel
             </button>
@@ -198,7 +200,7 @@ export default function CommentsSection({ postId }: CommentProps) {
       )}
 
       {comment.replies && comment.replies.length > 0 && (
-        <div className="mt-4">
+        <div className="mt-3 sm:mt-4">
           {comment.replies.map((reply) => renderComment(reply, true))}
         </div>
       )}
@@ -206,37 +208,37 @@ export default function CommentsSection({ postId }: CommentProps) {
   );
 
   return (
-    <div className="mt-12">
-      <h3 className="text-2xl font-bold text-sage-800 dark:text-sage-100 mb-6">
+    <div className="mt-8 sm:mt-10 lg:mt-12">
+      <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-sage-800 dark:text-sage-100 mb-4 sm:mb-6">
         Comments ({comments.length})
       </h3>
 
       {/* Comment Form */}
       {session?.user ? (
-        <form onSubmit={handleSubmitComment} className="mb-8">
+        <form onSubmit={handleSubmitComment} className="mb-6 sm:mb-8">
           <textarea
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             placeholder="Write a comment..."
-            className="w-full px-4 py-3 rounded-lg border border-sage-300 dark:border-sage-700 bg-white dark:bg-gray-900 text-sage-800 dark:text-sage-100 resize-none"
+            className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg sm:rounded-xl border border-sage-300 dark:border-sage-700 bg-white dark:bg-gray-900 text-sage-800 dark:text-sage-100 resize-none text-sm sm:text-base focus:ring-2 focus:ring-sage-500 focus:border-transparent transition-all"
             rows={4}
           />
           <button
             type="submit"
             disabled={loading}
-            className="mt-3 px-6 py-3 bg-sage-600 hover:bg-sage-700 text-white rounded-lg font-medium"
+            className="mt-3 px-4 sm:px-6 py-2 sm:py-3 bg-sage-600 hover:bg-sage-700 text-white rounded-lg sm:rounded-xl font-medium text-sm sm:text-base shadow-lg hover:shadow-xl transition-all disabled:opacity-50"
           >
             {loading ? "Posting..." : "Post Comment"}
           </button>
         </form>
       ) : (
-        <div className="mb-8 p-6 bg-sage-50 dark:bg-sage-900/20 rounded-lg border border-sage-200 dark:border-sage-800 text-center">
-          <p className="text-sage-600 dark:text-sage-400 mb-3">
+        <div className="mb-6 sm:mb-8 p-4 sm:p-6 bg-sage-50 dark:bg-sage-900/20 rounded-lg sm:rounded-xl border border-sage-200 dark:border-sage-800 text-center">
+          <p className="text-sm sm:text-base text-sage-600 dark:text-sage-400 mb-3">
             Please login to leave a comment
           </p>
           <button
             onClick={() => router.push("/login")}
-            className="px-6 py-2 bg-sage-600 hover:bg-sage-700 text-white rounded-lg font-medium"
+            className="px-4 sm:px-6 py-2 bg-sage-600 hover:bg-sage-700 text-white rounded-lg font-medium text-sm sm:text-base shadow-md hover:shadow-lg transition-all"
           >
             Login
           </button>
@@ -244,7 +246,9 @@ export default function CommentsSection({ postId }: CommentProps) {
       )}
 
       {/* Comments List */}
-      <div>{comments.map((comment) => renderComment(comment))}</div>
+      <div className="space-y-2 sm:space-y-4">
+        {comments.map((comment) => renderComment(comment))}
+      </div>
     </div>
   );
 }

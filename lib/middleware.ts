@@ -1,24 +1,43 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { verifyToken } from './utils';
+import { NextRequest, NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+import { verifyToken } from "./utils";
 
 export interface AuthRequest extends NextRequest {
   userId?: string;
 }
 
 export const authMiddleware = async (request: NextRequest) => {
-  const token = request.headers.get('authorization')?.replace('Bearer ', '');
+  try {
+    // Try NextAuth token first (for session-based auth)
+    const token = await getToken({
+      req: request as any,
+      secret: process.env.NEXTAUTH_SECRET,
+    });
 
-  if (!token) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (token?.id) {
+      return token.id as string;
+    }
+
+    // Fallback to Bearer token (for API auth)
+    const bearerToken = request.headers
+      .get("authorization")
+      ?.replace("Bearer ", "");
+
+    if (bearerToken) {
+      const decoded = verifyToken(bearerToken);
+      if (decoded?.userId) {
+        return decoded.userId;
+      }
+    }
+
+    return NextResponse.json(
+      { error: "Unauthorized - Please login" },
+      { status: 401 }
+    );
+  } catch (error) {
+    console.error("Auth middleware error:", error);
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-
-  const decoded = verifyToken(token);
-
-  if (!decoded) {
-    return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
-  }
-
-  return decoded.userId;
 };
 
 export const adminMiddleware = async (request: NextRequest, userId: string) => {

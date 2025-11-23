@@ -8,10 +8,14 @@ import FloatingParticles from "@/components/FloatingParticles";
 import { Toaster } from "react-hot-toast";
 import AuthProvider from "@/components/AuthProvider";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  fallback: ["system-ui", "arial"],
+});
 
 export const metadata: Metadata = {
-  title: "NextGen Blogger - Modern Blog Platform",
+  title: "TrendingBlog - Modern Blog Platform",
   description:
     "The most advanced blogging platform with AI features, animations, and modern design",
 };
@@ -28,7 +32,7 @@ export default function RootLayout({
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
             <FloatingParticles />
             <Navbar />
-            <main className="min-h-screen pt-20">{children}</main>
+            <main className="min-h-screen pt-16 md:pt-20">{children}</main>
             <Footer />
             <Toaster position="top-right" />
           </ThemeProvider>
