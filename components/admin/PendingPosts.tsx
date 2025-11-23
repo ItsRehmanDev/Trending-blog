@@ -96,11 +96,11 @@ export default function PendingPosts() {
   if (posts.length === 0) {
     return (
       <div className="text-center py-20">
-        <FaClock className="text-6xl text-sage-300 mx-auto mb-4" />
-        <h3 className="text-2xl font-bold text-muted-foreground mb-2">
+        <FaClock className="text-6xl text-sage-500 dark:text-sage-400 mx-auto mb-4" />
+        <h3 className="text-2xl font-bold text-sage-800 dark:text-white mb-2">
           No Pending Posts
         </h3>
-        <p className="text-muted-foreground">All posts have been reviewed!</p>
+        <p className="text-sage-600 dark:text-sage-300">All posts have been reviewed!</p>
       </div>
     );
   }
@@ -108,7 +108,7 @@ export default function PendingPosts() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold">
+        <h2 className="text-2xl font-bold text-sage-800 dark:text-white">
           Pending Approval ({posts.length})
         </h2>
       </div>
@@ -158,7 +158,7 @@ export default function PendingPosts() {
                   {post.excerpt}
                 </p>
 
-                <div className="flex items-center gap-4 mb-4 text-sm text-muted-foreground">
+                <div className="flex items-center gap-4 mb-4 text-sm text-sage-700 dark:text-sage-300">
                   <div className="flex items-center gap-2">
                     {post.author.avatar ? (
                       <Image
