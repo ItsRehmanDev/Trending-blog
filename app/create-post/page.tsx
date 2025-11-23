@@ -23,7 +23,6 @@ export default function CreatePostPage() {
     excerpt: "",
     thumbnail: "",
     category: "",
-    tags: "",
   });
 
   useEffect(() => {
@@ -100,7 +99,6 @@ export default function CreatePostPage() {
         body: JSON.stringify({
           ...formData,
           slug,
-          tags: formData.tags.split(",").map((t) => t.trim()),
           status: "published",
         }),
       });
@@ -232,22 +230,6 @@ export default function CreatePostPage() {
                   </option>
                 ))}
               </select>
-            </div>
-
-            {/* Tags */}
-            <div>
-              <label className="block text-sm font-medium mb-2 text-sage-700 dark:text-sage-300">
-                Tags (comma-separated)
-              </label>
-              <Input
-                type="text"
-                value={formData.tags}
-                onChange={(e) =>
-                  setFormData({ ...formData, tags: e.target.value })
-                }
-                placeholder="React, TypeScript, Web Development"
-                className="w-full"
-              />
             </div>
 
             {/* Content Editor */}

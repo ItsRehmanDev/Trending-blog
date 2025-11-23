@@ -40,11 +40,8 @@ export default function LoginPage() {
 
       toast.success("Login successful!");
 
-      if (session?.user?.role === "admin") {
-        router.push("/admin");
-      } else {
-        router.push("/dashboard");
-      }
+      // Redirect to home page for all users
+      router.push("/");
     } catch (error) {
       toast.error("Something went wrong");
       setLoading(false);

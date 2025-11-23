@@ -16,7 +16,6 @@ export default function CreatePost() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [category, setCategory] = useState("");
-  const [tags, setTags] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
   const [thumbnail, setThumbnail] = useState("");
   const [status, setStatus] = useState<"draft" | "published" | "scheduled">(
@@ -91,7 +90,6 @@ export default function CreatePost() {
           content,
           thumbnail,
           category,
-          tags: tags.split(",").map((t) => t.trim()),
           metaDescription,
           status,
           scheduledFor: scheduledFor || null,
@@ -118,7 +116,6 @@ export default function CreatePost() {
     setTitle("");
     setContent("");
     setCategory("");
-    setTags("");
     setMetaDescription("");
     setThumbnail("");
     setStatus("draft");
@@ -224,20 +221,6 @@ export default function CreatePost() {
                 </option>
               ))}
             </select>
-          </Card>
-
-          {/* Tags */}
-          <Card className="p-6">
-            <h3 className="font-bold mb-4">Tags</h3>
-            <Input
-              type="text"
-              value={tags}
-              onChange={(e) => setTags(e.target.value)}
-              placeholder="tag1, tag2, tag3"
-            />
-            <p className="text-xs text-muted-foreground mt-2">
-              Separate tags with commas
-            </p>
           </Card>
 
           {/* Publishing Options */}

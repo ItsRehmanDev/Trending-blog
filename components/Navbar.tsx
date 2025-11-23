@@ -10,6 +10,7 @@ import {
   FaUserCircle,
   FaSignOutAlt,
   FaUser,
+  FaPlus,
 } from "react-icons/fa";
 import { useState, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
@@ -34,7 +35,9 @@ export default function Navbar() {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "glass-card shadow-lg" : "bg-transparent"
+        isScrolled
+          ? "bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-lg"
+          : "bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm"
       }`}
     >
       <div className="container mx-auto px-4 py-4 flex items-center justify-between">
@@ -94,8 +97,8 @@ export default function Navbar() {
                   className="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-sage-200 dark:border-sage-700 overflow-hidden"
                 >
                   <Link href={`/user/${session.user.name}`}>
-                    <div className="px-4 py-3 hover:bg-sage-50 dark:hover:bg-sage-900/20 flex items-center gap-2 cursor-pointer border-b border-sage-200 dark:border-sage-700">
-                      <FaUserCircle />
+                    <div className="px-4 py-3 hover:bg-sage-100 dark:hover:bg-sage-900/30 flex items-center gap-2 cursor-pointer border-b border-sage-200 dark:border-sage-700 text-sage-800 dark:text-white">
+                      <FaUserCircle className="text-sage-600 dark:text-sage-300" />
                       <span>My Profile</span>
                     </div>
                   </Link>
@@ -106,8 +109,8 @@ export default function Navbar() {
                         : "/dashboard"
                     }
                   >
-                    <div className="px-4 py-3 hover:bg-sage-50 dark:hover:bg-sage-900/20 flex items-center gap-2 cursor-pointer">
-                      <FaUser />
+                    <div className="px-4 py-3 hover:bg-sage-100 dark:hover:bg-sage-900/30 flex items-center gap-2 cursor-pointer text-sage-800 dark:text-white">
+                      <FaUser className="text-sage-600 dark:text-sage-300" />
                       <span>
                         {(session.user as any).role === "admin"
                           ? "Admin Panel"
@@ -115,9 +118,15 @@ export default function Navbar() {
                       </span>
                     </div>
                   </Link>
+                  <Link href="/create-post">
+                    <div className="px-4 py-3 hover:bg-sage-100 dark:hover:bg-sage-900/30 flex items-center gap-2 cursor-pointer text-sage-800 dark:text-white border-b border-sage-200 dark:border-sage-700">
+                      <FaPlus className="text-sage-600 dark:text-sage-300" />
+                      <span>Create Post</span>
+                    </div>
+                  </Link>
                   <div
                     onClick={() => signOut({ callbackUrl: "/" })}
-                    className="px-4 py-3 hover:bg-sage-50 dark:hover:bg-sage-900/20 flex items-center gap-2 cursor-pointer text-red-600 dark:text-red-400 border-t border-sage-200 dark:border-sage-700"
+                    className="px-4 py-3 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center gap-2 cursor-pointer text-red-600 dark:text-red-400 border-t border-sage-200 dark:border-sage-700"
                   >
                     <FaSignOutAlt />
                     <span>Logout</span>

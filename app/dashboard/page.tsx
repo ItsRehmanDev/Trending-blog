@@ -111,14 +111,16 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
             <motion.div
               whileHover={{ scale: 1.02 }}
-              className="bg-gradient-to-br from-sage-500 to-sage-600 rounded-xl p-6 text-white shadow-lg"
+              className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-6 text-white shadow-lg"
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sage-100 text-sm">Total Posts</p>
+                  <p className="text-white text-sm font-semibold">
+                    Total Posts
+                  </p>
                   <p className="text-4xl font-bold mt-2">{stats.totalPosts}</p>
                 </div>
-                <FaFileAlt className="text-5xl opacity-50" />
+                <FaFileAlt className="text-5xl opacity-40" />
               </div>
             </motion.div>
 
