@@ -244,8 +244,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(populatedPost, { status: 201 });
   } catch (error) {
     console.error("Create post error:", error);
+    const errorMessage =
+      error instanceof Error ? error.message : "Internal server error";
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: errorMessage, details: String(error) },
       { status: 500 }
     );
   }
