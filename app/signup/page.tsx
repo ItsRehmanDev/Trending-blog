@@ -47,8 +47,17 @@ export default function SignupPage() {
         return;
       }
 
-      toast.success("Account created successfully!");
-      router.push("/login");
+      toast.success("Account created successfully! Please login.");
+
+      // Redirect to login with callback URL if present
+      const params = new URLSearchParams(window.location.search);
+      const callbackUrl = params.get("callbackUrl");
+
+      if (callbackUrl) {
+        router.push(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+      } else {
+        router.push("/login");
+      }
     } catch (error) {
       toast.error("Something went wrong");
       setLoading(false);

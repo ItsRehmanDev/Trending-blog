@@ -34,14 +34,14 @@ export default function LoginPage() {
         return;
       }
 
-      // Fetch user role to determine redirect
-      const res = await fetch("/api/auth/session");
-      const session = await res.json();
-
       toast.success("Login successful!");
 
-      // Redirect to home page for all users
-      router.push("/");
+      // Get callback URL from query params or default to home
+      const params = new URLSearchParams(window.location.search);
+      const callbackUrl = params.get("callbackUrl") || "/";
+
+      router.push(callbackUrl);
+      router.refresh();
     } catch (error) {
       toast.error("Something went wrong");
       setLoading(false);
