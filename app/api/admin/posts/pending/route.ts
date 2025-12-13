@@ -2,19 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import Post from "@/models/Post";
 import User from "@/models/User";
-import { authMiddleware } from "@/lib/middleware";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function GET(request: NextRequest) {
   try {
-    const userId = await authMiddleware(request);
-    if (!userId || typeof userId !== "string") {
-      return userId as NextResponse;
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id || session.user.role !== "admin") {
+      return NextResponse.json(
+        { error: "Unauthorized - Admin access required" },
+        { status: 401 }
+      );
     }
 
     await connectDB();
 
     // Check if user is admin
-    const user = await User.findById(userId);
+    const user = await User.findById(session.user.id);
     if (!user || user.role !== "admin") {
       return NextResponse.json(
         { error: "Unauthorized - Admin access required" },

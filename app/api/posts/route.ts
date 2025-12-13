@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import Post from "@/models/Post";
 import Category from "@/models/Category";
-import { authMiddleware } from "@/lib/middleware";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import {
   calculateReadingTime,
   generateSlug,
@@ -161,10 +162,15 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const userId = await authMiddleware(request);
-    if (!userId || typeof userId !== "string") {
-      return userId as NextResponse;
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: "Unauthorized - Please login" },
+        { status: 401 }
+      );
     }
+
+    const userId = session.user.id;
 
     await connectDB();
     const data = await request.json();
