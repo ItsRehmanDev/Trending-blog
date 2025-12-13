@@ -4,7 +4,7 @@ const MONGODB_URI =
   process.env.MONGODB_URI || "mongodb://localhost:27017/nextgen-blogger";
 
 if (!MONGODB_URI) {
-  throw new Error("Please define the MONGODB_URI environment variable");
+  throw new Error("Please define the MONGODB_URI environment variable in .env.local");
 }
 
 let cached = global.mongoose;
@@ -21,17 +21,38 @@ async function connectDB() {
   if (!cached.promise) {
     const opts = {
       bufferCommands: false,
-      serverSelectionTimeoutMS: 5000, // Timeout after 5 seconds
+      maxPoolSize: 10,
+      minPoolSize: 5,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+      family: 4,
+      retryWrites: true,
+      retryReads: true,
     };
 
     cached.promise = mongoose
       .connect(MONGODB_URI, opts)
       .then((mongoose) => {
         console.log("✅ MongoDB connected successfully");
+        
+        // Connection event listeners
+        mongoose.connection.on('error', (err) => {
+          console.error('❌ MongoDB connection error:', err);
+        });
+        
+        mongoose.connection.on('disconnected', () => {
+          console.warn('⚠️ MongoDB disconnected');
+        });
+        
+        mongoose.connection.on('reconnected', () => {
+          console.log('🔄 MongoDB reconnected');
+        });
+        
         return mongoose;
       })
       .catch((error) => {
         console.error("❌ MongoDB connection error:", error.message);
+        cached.promise = null;
         throw error;
       });
   }

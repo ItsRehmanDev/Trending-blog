@@ -45,6 +45,14 @@ export default function UserProfilePage() {
   const fetchProfile = async () => {
     try {
       const res = await fetch(`/api/user/profile/${username}`);
+      if (!res.ok) {
+        if (res.status === 404) {
+          setProfile(null);
+          setLoading(false);
+          return;
+        }
+        throw new Error("Failed to fetch profile");
+      }
       const data = await res.json();
       setProfile(data);
     } catch (error) {

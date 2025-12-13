@@ -47,6 +47,14 @@ export default function PostPage() {
   const fetchPost = async () => {
     try {
       const res = await fetch(`/api/posts/${slug}`);
+      if (!res.ok) {
+        if (res.status === 404) {
+          setPost(null);
+          setLoading(false);
+          return;
+        }
+        throw new Error("Failed to fetch post");
+      }
       const data = await res.json();
       setPost(data);
     } catch (error) {

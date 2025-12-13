@@ -1,10 +1,53 @@
-import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
+import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
+const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
+// Input sanitization
+export const sanitizeInput = (input: string): string => {
+  return input.trim().replace(/[<>]/g, "");
+};
+
+// Email validation
+export const isValidEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+
+// Password validation
+export const isStrongPassword = (
+  password: string
+): { isValid: boolean; message?: string } => {
+  if (password.length < 8) {
+    return {
+      isValid: false,
+      message: "Password must be at least 8 characters long",
+    };
+  }
+  if (!/[A-Z]/.test(password)) {
+    return {
+      isValid: false,
+      message: "Password must contain at least one uppercase letter",
+    };
+  }
+  if (!/[a-z]/.test(password)) {
+    return {
+      isValid: false,
+      message: "Password must contain at least one lowercase letter",
+    };
+  }
+  if (!/[0-9]/.test(password)) {
+    return {
+      isValid: false,
+      message: "Password must contain at least one number",
+    };
+  }
+  return { isValid: true };
+};
+
+// Hash password with improved salt rounds
 export const hashPassword = async (password: string): Promise<string> => {
-  const salt = await bcrypt.genSalt(10);
+  const salt = await bcrypt.genSalt(12);
   return bcrypt.hash(password, salt);
 };
 
@@ -15,48 +58,135 @@ export const comparePassword = async (
   return bcrypt.compare(password, hashedPassword);
 };
 
-export const generateToken = (userId: string): string => {
-  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: '7d' });
+// JWT token generation with better payload
+export const generateToken = (
+  userId: string,
+  role: string = "user"
+): string => {
+  return jwt.sign(
+    {
+      userId,
+      role,
+      iat: Math.floor(Date.now() / 1000),
+    },
+    JWT_SECRET,
+    { expiresIn: "7d" }
+  );
 };
 
-export const verifyToken = (token: string): { userId: string } | null => {
+export const verifyToken = (
+  token: string
+): { userId: string; role?: string } | null => {
   try {
-    return jwt.verify(token, JWT_SECRET) as { userId: string };
-  } catch {
+    const decoded = jwt.verify(token, JWT_SECRET) as {
+      userId: string;
+      role?: string;
+    };
+    return decoded;
+  } catch (error) {
+    console.error("Token verification failed:", error);
     return null;
   }
 };
 
 export const calculateReadingTime = (content: string): number => {
   const wordsPerMinute = 200;
-  const words = content.trim().split(/\s+/).length;
+  const text = content.replace(/<[^>]*>/g, "").trim();
+  const words = text.split(/\s+/).length;
   const minutes = Math.ceil(words / wordsPerMinute);
-  return minutes;
+  return Math.max(1, minutes);
 };
 
 export const generateSlug = (title: string): string => {
   return title
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
 };
 
-export const generateExcerpt = (content: string, length: number = 160): string => {
-  const text = content.replace(/<[^>]*>/g, '').trim();
-  return text.length > length ? text.substring(0, length) + '...' : text;
+export const generateExcerpt = (
+  content: string,
+  length: number = 160
+): string => {
+  const text = content
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (text.length <= length) return text;
+
+  const truncated = text.substring(0, length);
+  const lastSpace = truncated.lastIndexOf(" ");
+
+  return lastSpace > 0
+    ? truncated.substring(0, lastSpace) + "..."
+    : truncated + "...";
 };
 
 export const extractKeywords = (content: string): string[] => {
-  const text = content.toLowerCase().replace(/<[^>]*>/g, '');
+  const text = content.toLowerCase().replace(/<[^>]*>/g, "");
   const words = text.split(/\s+/);
-  const stopWords = new Set(['the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'is', 'was', 'are', 'were', 'be', 'been', 'being']);
-  
+
+  const stopWords = new Set([
+    "the",
+    "a",
+    "an",
+    "and",
+    "or",
+    "but",
+    "in",
+    "on",
+    "at",
+    "to",
+    "for",
+    "of",
+    "with",
+    "is",
+    "was",
+    "are",
+    "were",
+    "be",
+    "been",
+    "being",
+    "this",
+    "that",
+    "these",
+    "those",
+    "i",
+    "you",
+    "he",
+    "she",
+    "it",
+    "we",
+    "they",
+    "what",
+    "which",
+    "who",
+    "when",
+    "where",
+    "why",
+    "how",
+    "can",
+    "will",
+    "would",
+    "could",
+    "should",
+    "may",
+    "might",
+    "must",
+  ]);
+
   const wordFreq = new Map<string, number>();
-  words.forEach(word => {
-    if (word.length > 3 && !stopWords.has(word)) {
-      wordFreq.set(word, (wordFreq.get(word) || 0) + 1);
+  words.forEach((word) => {
+    const cleanWord = word.replace(/[^\w]/g, "");
+    if (cleanWord.length > 3 && !stopWords.has(cleanWord)) {
+      wordFreq.set(cleanWord, (wordFreq.get(cleanWord) || 0) + 1);
     }
   });
 
@@ -67,25 +197,30 @@ export const extractKeywords = (content: string): string[] => {
 };
 
 export const generateAISummary = (content: string): string => {
-  // Simplified AI summary - in production, use actual AI API
-  const sentences = content
-    .replace(/<[^>]*>/g, '')
+  const text = content.replace(/<[^>]*>/g, "");
+  const sentences = text
     .split(/[.!?]+/)
-    .filter(s => s.trim().length > 20);
-  
-  const summary = sentences.slice(0, 3).join('. ');
-  return summary + '.';
+    .map((s) => s.trim())
+    .filter((s) => s.length > 20);
+
+  if (sentences.length === 0) return "No summary available.";
+
+  const summary = sentences.slice(0, 3).join(". ");
+  return summary + ".";
 };
 
-export const autoSuggestCategory = (content: string, categories: any[]): string => {
+export const autoSuggestCategory = (
+  content: string,
+  categories: any[]
+): string => {
   const keywords = extractKeywords(content);
-  let bestMatch = categories[0]?.name || 'General';
+  let bestMatch = categories[0]?.name || "General";
   let maxScore = 0;
 
-  categories.forEach(category => {
+  categories.forEach((category) => {
     const categoryWords = category.name.toLowerCase().split(/\s+/);
     let score = 0;
-    
+
     categoryWords.forEach((word: string) => {
       if (keywords.includes(word)) {
         score += 2;
@@ -103,16 +238,91 @@ export const autoSuggestCategory = (content: string, categories: any[]): string 
 
 export const awardBadge = (user: any): string[] => {
   const badges: string[] = [...user.badges];
-  
-  if (user.readingStats.totalPosts >= 50 && !badges.includes('Active Reader')) {
-    badges.push('Active Reader');
+
+  if (user.readingStats.totalPosts >= 50 && !badges.includes("Active Reader")) {
+    badges.push("Active Reader");
   }
-  
-  if (user.readingStats.averageSpeed > 300 && !badges.includes('Fast Reader')) {
-    badges.push('Fast Reader');
+
+  if (user.readingStats.averageSpeed > 300 && !badges.includes("Fast Reader")) {
+    badges.push("Fast Reader");
   }
-  
-  // Add more badge logic here
-  
+
   return badges;
+};
+
+// Date formatting
+export const formatDate = (date: Date | string): string => {
+  const d = new Date(date);
+  const now = new Date();
+  const diffTime = Math.abs(now.getTime() - d.getTime());
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  if (diffDays < 7) return `${diffDays} days ago`;
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+  if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
+  return `${Math.floor(diffDays / 365)} years ago`;
+};
+
+// File size formatting
+export const formatFileSize = (bytes: number): string => {
+  if (bytes === 0) return "0 Bytes";
+  const k = 1024;
+  const sizes = ["Bytes", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
+};
+
+// Debounce function
+export const debounce = <T extends (...args: any[]) => any>(
+  func: T,
+  wait: number
+): ((...args: Parameters<T>) => void) => {
+  let timeout: NodeJS.Timeout;
+  return (...args: Parameters<T>) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func(...args), wait);
+  };
+};
+
+// Throttle function
+export const throttle = <T extends (...args: any[]) => any>(
+  func: T,
+  limit: number
+): ((...args: Parameters<T>) => void) => {
+  let inThrottle: boolean;
+  return (...args: Parameters<T>) => {
+    if (!inThrottle) {
+      func(...args);
+      inThrottle = true;
+      setTimeout(() => (inThrottle = false), limit);
+    }
+  };
+};
+
+// URL validation
+export const isValidUrl = (url: string): boolean => {
+  try {
+    new URL(url);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+// Truncate text
+export const truncateText = (text: string, maxLength: number): string => {
+  if (text.length <= maxLength) return text;
+  return text.substring(0, maxLength) + "...";
+};
+
+// Copy to clipboard
+export const copyToClipboard = async (text: string): Promise<boolean> => {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
 };

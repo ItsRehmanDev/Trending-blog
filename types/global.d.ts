@@ -6,8 +6,9 @@ declare module "next-auth" {
       id: string;
       email: string;
       name: string;
-      role: string;
+      role: "admin" | "user";
       avatar?: string;
+      username: string;
     };
   }
 
@@ -15,7 +16,7 @@ declare module "next-auth" {
     id: string;
     email: string;
     name: string;
-    role: string;
+    role: "admin" | "user";
     avatar?: string;
   }
 }
@@ -25,6 +26,17 @@ declare global {
     conn: typeof import("mongoose") | null;
     promise: Promise<typeof import("mongoose")> | null;
   };
+
+  namespace NodeJS {
+    interface ProcessEnv {
+      MONGODB_URI: string;
+      JWT_SECRET: string;
+      NEXTAUTH_SECRET: string;
+      NEXTAUTH_URL: string;
+      NEXT_PUBLIC_API_URL: string;
+      NODE_ENV: "development" | "production" | "test";
+    }
+  }
 }
 
 export {};

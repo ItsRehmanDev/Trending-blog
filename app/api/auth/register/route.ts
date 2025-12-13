@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import User from "@/models/User";
-import { hashPassword, generateToken, comparePassword } from "@/lib/utils";
+import { hashPassword, generateToken } from "@/lib/utils";
+
+// Email validation regex
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_REGEX = /^[a-zA-Z0-9_-]+$/;
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,9 +19,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (username.length < 3) {
+    // Validate email format
+    if (!EMAIL_REGEX.test(email)) {
       return NextResponse.json(
-        { error: "Username must be at least 3 characters" },
+        { error: "Invalid email format" },
+        { status: 400 }
+      );
+    }
+
+    // Validate username format
+    if (!USERNAME_REGEX.test(username)) {
+      return NextResponse.json(
+        { error: "Username can only contain letters, numbers, underscores, and hyphens" },
+        { status: 400 }
+      );
+    }
+
+    if (username.length < 3 || username.length > 30) {
+      return NextResponse.json(
+        { error: "Username must be between 3 and 30 characters" },
         { status: 400 }
       );
     }
