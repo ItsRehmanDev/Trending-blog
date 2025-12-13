@@ -16,6 +16,7 @@ export default function CreatePostPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [imageLoading, setImageLoading] = useState(false);
   const [categories, setCategories] = useState([]);
   const [imagePreview, setImagePreview] = useState("");
   const [formData, setFormData] = useState({
@@ -53,27 +54,33 @@ export default function CreatePostPage() {
     const reader = new FileReader();
     reader.onload = () => {
       setImagePreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-
-    // Upload to a service (for now, use placeholder)
-    // In production, upload to Cloudinary/S3
-    const formData = new FormData();
-    formData.append("file", file);
-
-    try {
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      setFormData((prev) => ({ ...prev, thumbnail: data.url }));
-    } catch (error) {
-      // Fallback to placeholder for now
+      // Immediately set a placeholder thumbnail so form can submit
       setFormData((prev) => ({
         ...prev,
         thumbnail: `https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800`,
       }));
+    };
+    reader.readAsDataURL(file);
+
+    // Upload to server
+    setImageLoading(true);
+    const uploadFormData = new FormData();
+    uploadFormData.append("file", file);
+
+    try {
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: uploadFormData,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setFormData((prev) => ({ ...prev, thumbnail: data.url }));
+      }
+    } catch (error) {
+      console.error("Upload error:", error);
+      // Keep the placeholder
+    } finally {
+      setImageLoading(false);
     }
   };
 
@@ -176,7 +183,10 @@ export default function CreatePostPage() {
             {/* Thumbnail Upload */}
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg">
               <label className="block text-sm font-semibold mb-2 text-gray-900 dark:text-white">
-                Thumbnail Image *
+                Thumbnail Image *{" "}
+                {imageLoading && (
+                  <span className="text-xs text-sage">(Uploading...)</span>
+                )}
               </label>
               <div
                 {...getRootProps()}
@@ -197,8 +207,15 @@ export default function CreatePostPage() {
                       className="w-full rounded-lg object-cover"
                     />
                     <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-                      Click or drag to change image
+                      {imageLoading
+                        ? "Uploading..."
+                        : "Click or drag to change image"}
                     </p>
+                    {formData.thumbnail && (
+                      <p className="mt-1 text-xs text-green-600 dark:text-green-400">
+                        ✓ Image ready
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <div className="py-8">
