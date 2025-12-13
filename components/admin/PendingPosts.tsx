@@ -27,6 +27,7 @@ interface PendingPost {
 export default function PendingPosts() {
   const [posts, setPosts] = useState<PendingPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchPendingPosts();
@@ -34,11 +35,19 @@ export default function PendingPosts() {
 
   const fetchPendingPosts = async () => {
     try {
+      setError(null);
       const res = await fetch("/api/admin/posts/pending");
       const data = await res.json();
-      setPosts(data.posts || []);
+
+      if (!res.ok) {
+        setError(data.error || "Failed to load pending posts");
+        setPosts([]);
+      } else {
+        setPosts(data.posts || []);
+      }
     } catch (error) {
       console.error("Failed to fetch pending posts:", error);
+      setError("Failed to load pending posts");
       toast.error("Failed to load pending posts");
     } finally {
       setLoading(false);
@@ -95,6 +104,22 @@ export default function PendingPosts() {
     return (
       <div className="flex items-center justify-center py-20">
         <div className="spinner"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-20">
+        <div className="text-6xl mb-4">⚠️</div>
+        <h3 className="text-2xl font-bold text-red-600 mb-2">Error</h3>
+        <p className="text-gray-600 dark:text-gray-400">{error}</p>
+        <button
+          onClick={() => fetchPendingPosts()}
+          className="mt-4 px-6 py-2 bg-sage text-white rounded-lg"
+        >
+          Try Again
+        </button>
       </div>
     );
   }
