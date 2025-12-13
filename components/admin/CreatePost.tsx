@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useDropzone } from "react-dropzone";
+import Image from "next/image";
 import { FaImage, FaMagic, FaCalendar } from "react-icons/fa";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -201,10 +202,12 @@ export default function CreatePost() {
             >
               <input {...getInputProps()} />
               {thumbnail ? (
-                <img
+                <Image
                   src={thumbnail}
                   alt="Thumbnail"
-                  className="w-full rounded-lg"
+                  width={800}
+                  height={400}
+                  className="w-full rounded-lg object-cover"
                 />
               ) : (
                 <div>

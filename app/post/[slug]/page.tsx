@@ -30,18 +30,21 @@ export default function PostPage() {
     if (slug) {
       fetchPost();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
 
   useEffect(() => {
     if (post?._id) {
       fetchComments();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [post]);
 
   useEffect(() => {
     if (post) {
       generateTOC();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [post]);
 
   const fetchPost = async () => {

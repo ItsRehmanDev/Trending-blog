@@ -1,17 +1,17 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import Link from 'next/link';
-import Image from 'next/image';
-import { FaSearch, FaTimes, FaClock, FaEye } from 'react-icons/fa';
-import { Input } from '@/components/ui/input';
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
+import Image from "next/image";
+import { FaSearch, FaTimes, FaClock, FaEye } from "react-icons/fa";
+import { Input } from "@/components/ui/input";
 
 export default function SearchPage() {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [posts, setPosts] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>('');
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -22,15 +22,16 @@ export default function SearchPage() {
     if (query || selectedCategory) {
       searchPosts();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, selectedCategory]);
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch('/api/categories');
+      const res = await fetch("/api/categories");
       const data = await res.json();
       setCategories(data);
     } catch (error) {
-      console.error('Error fetching categories:', error);
+      console.error("Error fetching categories:", error);
     }
   };
 
@@ -38,14 +39,14 @@ export default function SearchPage() {
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      if (query) params.append('search', query);
-      if (selectedCategory) params.append('category', selectedCategory);
-      
+      if (query) params.append("search", query);
+      if (selectedCategory) params.append("category", selectedCategory);
+
       const res = await fetch(`/api/posts?${params}`);
       const data = await res.json();
       setPosts(data.posts || []);
     } catch (error) {
-      console.error('Error searching posts:', error);
+      console.error("Error searching posts:", error);
     } finally {
       setLoading(false);
     }
@@ -75,7 +76,7 @@ export default function SearchPage() {
             />
             {query && (
               <button
-                onClick={() => setQuery('')}
+                onClick={() => setQuery("")}
                 className="absolute right-4 top-1/2 transform -translate-y-1/2"
               >
                 <FaTimes className="text-sage text-xl" />
@@ -91,16 +92,18 @@ export default function SearchPage() {
           transition={{ delay: 0.2 }}
           className="mb-12"
         >
-          <h2 className="text-2xl font-bold mb-6 text-center">Filter by Category</h2>
+          <h2 className="text-2xl font-bold mb-6 text-center">
+            Filter by Category
+          </h2>
           <div className="flex flex-wrap gap-4 justify-center">
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => setSelectedCategory('')}
+              onClick={() => setSelectedCategory("")}
               className={`px-6 py-3 rounded-full font-semibold transition-all ${
-                selectedCategory === ''
-                  ? 'bg-sage text-white'
-                  : 'bg-sage-lightest text-sage hover:bg-sage-light hover:text-white'
+                selectedCategory === ""
+                  ? "bg-sage text-white"
+                  : "bg-sage-lightest text-sage hover:bg-sage-light hover:text-white"
               }`}
             >
               All
@@ -114,11 +117,14 @@ export default function SearchPage() {
                 onClick={() => setSelectedCategory(category._id)}
                 className={`px-6 py-3 rounded-full font-semibold transition-all ${
                   selectedCategory === category._id
-                    ? 'text-white'
-                    : 'text-sage hover:text-white'
+                    ? "text-white"
+                    : "text-sage hover:text-white"
                 }`}
                 style={{
-                  backgroundColor: selectedCategory === category._id ? category.color : 'transparent',
+                  backgroundColor:
+                    selectedCategory === category._id
+                      ? category.color
+                      : "transparent",
                   borderColor: category.color,
                   borderWidth: 2,
                 }}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { FaExclamationTriangle } from "react-icons/fa";
 
 export default function Error({
