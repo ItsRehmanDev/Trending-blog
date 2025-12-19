@@ -3,7 +3,10 @@ import connectDB from "@/lib/mongodb";
 import User from "@/models/User";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { sanitizeInput } from "@/lib/utils";
 
+// User profile update karne ke liye PUT request
+// Sirf logged-in user apna profile update kar sakta hai
 export async function PUT(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
@@ -26,8 +29,28 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    // Check if username is already taken by another user
+    // Username change handle karo
+    // Pehle check karo ke username available hai ya nahi
     if (username && username !== user.username) {
+      // Validate username format
+      if (username.length < 3 || username.length > 30) {
+        return NextResponse.json(
+          { error: "Username must be between 3 and 30 characters" },
+          { status: 400 }
+        );
+      }
+
+      const usernameRegex = /^[a-zA-Z0-9_-]+$/;
+      if (!usernameRegex.test(username)) {
+        return NextResponse.json(
+          {
+            error:
+              "Username can only contain letters, numbers, underscores and hyphens",
+          },
+          { status: 400 }
+        );
+      }
+
       const existingUser = await User.findOne({ username });
       if (existingUser) {
         return NextResponse.json(
@@ -38,8 +61,27 @@ export async function PUT(request: NextRequest) {
       user.username = username;
     }
 
-    if (avatar) user.avatar = avatar;
-    if (bio !== undefined) user.bio = bio;
+    if (avatar) {
+      // Basic URL validation
+      if (!avatar.startsWith("http")) {
+        return NextResponse.json(
+          { error: "Invalid avatar URL" },
+          { status: 400 }
+        );
+      }
+      user.avatar = avatar;
+    }
+
+    // Bio ko sanitize karo XSS se bachne ke liye
+    if (bio !== undefined) {
+      if (bio.length > 500) {
+        return NextResponse.json(
+          { error: "Bio too long (max 500 chars)" },
+          { status: 400 }
+        );
+      }
+      user.bio = sanitizeInput(bio);
+    }
 
     await user.save();
 
@@ -55,8 +97,13 @@ export async function PUT(request: NextRequest) {
     });
   } catch (error) {
     console.error("Update profile error:", error);
+
+    // Detailed error only in development
+    const errorDetails =
+      process.env.NODE_ENV === "development" ? { details: String(error) } : {};
+
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Failed to update profile", ...errorDetails },
       { status: 500 }
     );
   }

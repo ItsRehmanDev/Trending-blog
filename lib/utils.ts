@@ -3,18 +3,19 @@ import bcrypt from "bcryptjs";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
-// Input sanitization
+// Input ko sanitize karta hai - XSS attacks se bachne ke liye
 export const sanitizeInput = (input: string): string => {
   return input.trim().replace(/[<>]/g, "");
 };
 
-// Email validation
+// Email format check karta hai
 export const isValidEmail = (email: string): boolean => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 };
 
-// Password validation
+// Password ki strength check karta hai
+// Kam se kam 8 characters, uppercase, lowercase aur number chahiye
 export const isStrongPassword = (
   password: string
 ): { isValid: boolean; message?: string } => {
@@ -45,12 +46,15 @@ export const isStrongPassword = (
   return { isValid: true };
 };
 
-// Hash password with improved salt rounds
+// Yeh function user ke password ko hash karta hai
+// Bcrypt library security ke liye password ko encrypt karti hai
+// 12 rounds of salting se strong encryption hoti hai
 export const hashPassword = async (password: string): Promise<string> => {
   const salt = await bcrypt.genSalt(12);
   return bcrypt.hash(password, salt);
 };
 
+// Password comparison - plain password ko hashed password se compare karo
 export const comparePassword = async (
   password: string,
   hashedPassword: string
@@ -89,44 +93,58 @@ export const verifyToken = (
   }
 };
 
+// Reading time calculate karta hai - article padhne mein kitna waqt lagega
+// 200 words per minute ki average speed assume karta hai
 export const calculateReadingTime = (content: string): number => {
   const wordsPerMinute = 200;
+  // HTML tags ko remove karo, sirf text rakhein
   const text = content.replace(/<[^>]*>/g, "").trim();
+  // Words ko count karo
   const words = text.split(/\s+/).length;
+  // Minutes mein convert karo
   const minutes = Math.ceil(words / wordsPerMinute);
+  // Minimum 1 minute return karo
   return Math.max(1, minutes);
 };
 
+// Title se URL-friendly slug banata hai
+// Special characters ko remove karke hyphens se replace karta hai
 export const generateSlug = (title: string): string => {
   return title
-    .toLowerCase()
-    .trim()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .toLowerCase() // Sab lowercase mein convert karo
+    .trim() // Extra spaces hata do
+    .normalize("NFD") // Unicode normalization
+    .replace(/[\u0300-\u036f]/g, "") // Accents remove karo
+    .replace(/[^\w\s-]/g, "") // Sirf words, spaces aur hyphens rakhein
+    .replace(/\s+/g, "-") // Spaces ko hyphens se replace karo
+    .replace(/-+/g, "-") // Multiple hyphens ko single mein convert karo
+    .replace(/^-+|-+$/g, ""); // Start aur end ke hyphens remove karo
 };
 
+// Content se chhota excerpt (summary) banata hai
+// Meta description aur previews ke liye use hota hai
 export const generateExcerpt = (
   content: string,
-  length: number = 160
+  length: number = 160 // Default 160 characters (SEO best practice)
 ): string => {
+  // HTML tags aur extra spaces remove karo
   const text = content
-    .replace(/<[^>]*>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
+    .replace(/<[^>]*>/g, "") // HTML tags hata do
+    .replace(/&nbsp;/g, " ") // Non-breaking spaces ko normal spaces mein convert karo
+    .replace(/\s+/g, " ") // Multiple spaces ko single space mein
     .trim();
 
+  // Agar text already chhota hai toh wahi return karo
   if (text.length <= length) return text;
 
+  // Text ko specified length par truncate karo
   const truncated = text.substring(0, length);
+  // Aakhri complete word par cut karo (better readability)
   const lastSpace = truncated.lastIndexOf(" ");
 
   return lastSpace > 0
-    ? truncated.substring(0, lastSpace) + "..."
-    : truncated + "...";
+    ? truncated.substring(0, lastSpace) + "..." // Last space par cut karo
+    : truncated + "..."; // Agar space nahi mila toh wahi truncate karo
 };
 
 export const extractKeywords = (content: string): string[] => {

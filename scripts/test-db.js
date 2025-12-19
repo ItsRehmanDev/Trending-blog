@@ -1,8 +1,9 @@
 // Database Connection Test Script
+// Is script se database connectivity check kar sakte hain
 const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 
-// Load environment variables
+// Environment variables load karo .env.local se
 dotenv.config({ path: ".env.local" });
 
 async function testDatabaseConnection() {
@@ -10,6 +11,7 @@ async function testDatabaseConnection() {
 
   console.log("🔍 Testing MongoDB Connection...\n");
 
+  // Pehle check karo variable define hai ya nahi
   if (!MONGODB_URI) {
     console.error("❌ MONGODB_URI not found in .env.local");
     process.exit(1);

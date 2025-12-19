@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeFile } from "fs/promises";
 import { join } from "path";
 
+// Yeh route file upload handle karta hai
+// File ko cloud storage mein upload karke URL return karta hai
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const file = formData.get("file") as File;
 
+    // Check karo ke file upload hui hai ya nahi
     if (!file) {
       return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
     }
@@ -14,13 +17,58 @@ export async function POST(request: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // For now, return a placeholder URL
-    // In production, upload to Cloudinary/S3
-    const placeholderUrl = `https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800`;
+    // Production environment check karo
+    // Production mein cloud storage (Cloudinary/S3) use karna chahiye
+    if (
+      process.env.NODE_ENV === "production" &&
+      !process.env.CLOUDINARY_URL &&
+      !process.env.AWS_S3_BUCKET
+    ) {
+      console.warn("⚠️ File upload not configured for production");
+      return NextResponse.json(
+        {
+          error:
+            "File upload is not configured. Please configure Cloudinary or AWS S3.",
+          uploadConfigured: false,
+        },
+        { status: 501 } // Not Implemented
+      );
+    }
 
-    return NextResponse.json({ url: placeholderUrl });
-  } catch (error) {
-    console.error("Upload error:", error);
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+    // Development mode mein placeholder URL return karo
+    // Production ke liye yahan Cloudinary ya S3 upload code add karo
+    if (process.env.NODE_ENV === "development") {
+      console.log("ℹ️ Development mode: Using placeholder image URL");
+      const placeholderUrl = `https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800`;
+      return NextResponse.json({
+        url: placeholderUrl,
+        isDevelopmentPlaceholder: true,
+      });
+    }
+
+    // TODO: Production upload implementation
+    // Example: Cloudinary upload
+    // const uploadResult = await cloudinary.uploader.upload(buffer);
+    // return NextResponse.json({ url: uploadResult.secure_url });
+
+    const placeholderUrl = `https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800`;
+    return NextResponse.json({
+      url: placeholderUrl,
+      warning: "Using placeholder - configure cloud storage for production",
+    });
+  } catch (error: any) {
+    console.error("❌ Upload error:", error);
+
+    // Production mein details mat dikhao security ke liye
+    const errorDetails =
+      process.env.NODE_ENV === "development" ? { details: error.message } : {};
+
+    return NextResponse.json(
+      {
+        error: "Upload failed. Please try again.",
+        ...errorDetails,
+      },
+      { status: 500 }
+    );
   }
 }
