@@ -24,8 +24,8 @@ const PostSchema = z.object({
   tags: z.array(z.string()).optional(),
   metaDescription: z.string().max(160).optional(),
   status: z.enum(["draft", "published", "scheduled"]).default("draft"),
-  featured: z.boolean().default(false),
   scheduledFor: z.string().optional(),
+  featured: z.boolean().default(false),
 });
 
 // Posts fetch karne ke liye GET route
@@ -158,10 +158,25 @@ export async function POST(request: NextRequest) {
     await connectDB();
     const data = await request.json();
 
+    // Dev logging: print incoming payload and request info
+    const isDev = process.env.NODE_ENV === "development";
+    if (isDev) {
+      try {
+        console.log("POST /api/posts payload:", JSON.stringify(data));
+      } catch (e) {
+        console.log("POST /api/posts payload (unserializable):", data);
+      }
+    }
+
     // Validate data using Zod
     const validationResult = PostSchema.safeParse(data);
 
     if (!validationResult.success) {
+      if (isDev)
+        console.error(
+          "POST /api/posts validation errors:",
+          validationResult.error.errors
+        );
       return NextResponse.json(
         { error: "Invalid data", details: validationResult.error.errors },
         { status: 400 }
@@ -189,6 +204,13 @@ export async function POST(request: NextRequest) {
     // Duplicate slug check
     const existingPost = await Post.findOne({ slug });
     if (existingPost) {
+      if (isDev)
+        console.warn(
+          "Duplicate slug prevented post creation:",
+          slug,
+          "existingPostId:",
+          existingPost._id
+        );
       return NextResponse.json(
         { error: "Post with this title already exists (Duplicate slug)" },
         { status: 400 }

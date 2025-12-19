@@ -122,14 +122,38 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     await connectDB();
     const { id } = await params;
     const data = await request.json();
+    const userId = (session.user as any).id;
+    const userRole = (session.user as any).role;
 
     // Check if id is a valid MongoDB ObjectId
     const isObjectId = mongoose.Types.ObjectId.isValid(id);
 
     let post;
+    if (isObjectId) {
+      post = await Post.findById(id);
+    } else {
+      post = await Post.findOne({ slug: id });
+    }
+
+    if (!post) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+
+    // Authorization check
+    if (userRole !== "admin" && post.author.toString() !== userId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    // Update the post
+    // Note: We should ideally validate 'data' here too, but for now relying on Mongoose schema validation for type safety
     if (isObjectId) {
       post = await Post.findByIdAndUpdate(
         id,

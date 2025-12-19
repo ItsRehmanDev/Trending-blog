@@ -9,6 +9,7 @@ declare module "next-auth" {
       role: "admin" | "user";
       avatar?: string;
       username: string;
+      badges?: string[];
     };
   }
 
@@ -18,6 +19,16 @@ declare module "next-auth" {
     name: string;
     role: "admin" | "user";
     avatar?: string;
+    username: string;
+    badges?: string[];
+  }
+
+  interface JWT {
+    id: string;
+    role: "admin" | "user";
+    avatar?: string;
+    username: string;
+    badges?: string[];
   }
 }
 

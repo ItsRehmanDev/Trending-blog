@@ -3,6 +3,9 @@ import connectDB from "@/lib/mongodb";
 import Category from "@/models/Category";
 import { generateSlug } from "@/lib/utils";
 
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+
 export async function GET() {
   try {
     await connectDB();
@@ -57,6 +60,14 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user || (session.user as any).role !== "admin") {
+      return NextResponse.json(
+        { error: "Unauthorized - Admin access required" },
+        { status: 403 }
+      );
+    }
+
     await connectDB();
     const { name, description, color, icon } = await request.json();
 

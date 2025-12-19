@@ -4,6 +4,8 @@ import { getToken } from "next-auth/jwt";
 
 // Rate limiting store (Memory mein data store karta hai)
 // Note: Serverless environment mein yeh har lambda instance ke liye alag hoga
+// WARNING: This in-memory store will not work as expected in Vercel/Serverless environments because state is not shared between requests.
+// Consider using Redis (e.g., Upstash) for production.
 const rateLimit = new Map<string, { count: number; resetTime: number }>();
 
 // Cleanup interval (har 5 minute mein purana data saaf karo)

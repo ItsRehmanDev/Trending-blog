@@ -39,26 +39,36 @@ export const authOptions: NextAuthOptions = {
           name: user.username,
           role: user.role,
           avatar: user.avatar,
+          username: user.username,
+          badges: user.badges || [], // Ensure badges are included
         };
       },
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id;
-        token.role = (user as any).role;
-        token.avatar = (user as any).avatar;
-        token.username = user.name;
+        token.role = user.role;
+        token.avatar = user.avatar;
+        token.username = user.username;
+        token.badges = user.badges;
       }
+
+      // Handle session update
+      if (trigger === "update" && session?.user) {
+        return { ...token, ...session.user };
+      }
+
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).id = token.id;
-        (session.user as any).role = token.role;
-        (session.user as any).avatar = token.avatar;
-        (session.user as any).username = token.username;
+        session.user.id = token.id as string;
+        session.user.role = token.role as "admin" | "user";
+        session.user.avatar = token.avatar as string;
+        session.user.username = token.username as string;
+        session.user.badges = token.badges as string[];
       }
       return session;
     },
