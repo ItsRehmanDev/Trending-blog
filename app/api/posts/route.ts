@@ -79,7 +79,8 @@ export async function GET(request: NextRequest) {
       .sort({ publishedAt: -1, createdAt: -1 })
       .skip(skip)
       .limit(limit)
-      .select("-content");
+      .select("-content")
+      .lean(); // ⚡ Bolt: Using lean() returns plain JS objects, reducing memory and execution time
 
     const total = await Post.countDocuments(query);
 
