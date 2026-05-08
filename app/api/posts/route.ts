@@ -48,6 +48,20 @@ export async function GET(request: NextRequest) {
     // Only show approved posts to public, show all to admin
     if (status === "published") {
       query.approved = true;
+    } else {
+      // Security fix: Enforce authorization for non-published posts
+      const session = await getServerSession(authOptions);
+      if (!session?.user) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+
+      const userRole = (session.user as any).role;
+      const userId = (session.user as any).id;
+
+      // If user is not an admin, they can only view their own non-published posts
+      if (userRole !== "admin") {
+        query.author = userId;
+      }
     }
 
     if (category) {
