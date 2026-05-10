@@ -4,7 +4,14 @@ export interface INotification {
   _id: string;
   recipient: mongoose.Types.ObjectId; // Jisko notification milegi
   sender: mongoose.Types.ObjectId; // Jisne action kiya
-  type: "like" | "comment" | "reply" | "follow";
+  type:
+    | "like"
+    | "comment"
+    | "reply"
+    | "follow"
+    | "post_approved"
+    | "post_rejected"
+    | "new_follower";
   post?: mongoose.Types.ObjectId;
   comment?: mongoose.Types.ObjectId;
   message: string;
@@ -28,7 +35,15 @@ const NotificationSchema = new Schema<INotification>(
     },
     type: {
       type: String,
-      enum: ["like", "comment", "reply", "follow"],
+      enum: [
+        "like",
+        "comment",
+        "reply",
+        "follow",
+        "post_approved",
+        "post_rejected",
+        "new_follower",
+      ],
       required: true,
     },
     post: {

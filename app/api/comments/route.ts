@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
 import Comment from "@/models/Comment";
+import Post from "@/models/Post";
 import mongoose from "mongoose";
 
 export async function GET(request: NextRequest) {
@@ -67,6 +68,8 @@ export async function POST(request: NextRequest) {
       content,
       parentComment: parentCommentId || null,
     });
+
+    await Post.findByIdAndUpdate(postId, { $inc: { comments_count: 1 } });
 
     if (parentCommentId) {
       await Comment.findByIdAndUpdate(parentCommentId, {

@@ -22,9 +22,13 @@ export default function CreatePostPage() {
   const [formData, setFormData] = useState({
     title: "",
     content: "",
+    summary: "",
+    story_version: "",
     thumbnail: "",
     category: "",
   });
+  const [readingTime, setReadingTime] = useState(1);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -35,6 +39,14 @@ export default function CreatePostPage() {
   useEffect(() => {
     fetchCategories();
   }, []);
+
+  useEffect(() => {
+    const words = formData.content
+      .replace(/<[^>]*>/g, "")
+      .trim()
+      .split(/\s+/).filter(Boolean).length;
+    setReadingTime(Math.max(1, Math.ceil(words / 200)));
+  }, [formData.content]);
 
   const fetchCategories = async () => {
     try {
@@ -68,19 +80,31 @@ export default function CreatePostPage() {
     uploadFormData.append("file", file);
 
     try {
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: uploadFormData,
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setFormData((prev) => ({ ...prev, thumbnail: data.url }));
-      }
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/upload");
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) {
+          setUploadProgress(Math.round((event.loaded / event.total) * 100));
+        }
+      };
+      xhr.onload = () => {
+        setImageLoading(false);
+        if (xhr.status >= 200 && xhr.status < 300) {
+          const data = JSON.parse(xhr.responseText);
+          setFormData((prev) => ({ ...prev, thumbnail: data.url }));
+        } else {
+          toast.error("Image upload failed");
+        }
+      };
+      xhr.onerror = () => {
+        setImageLoading(false);
+        toast.error("Image upload failed");
+      };
+      xhr.send(uploadFormData);
     } catch (error) {
       console.error("Upload error:", error);
-      // Keep the placeholder
-    } finally {
       setImageLoading(false);
+      toast.error("Upload failed");
     }
   };
 
@@ -93,7 +117,13 @@ export default function CreatePostPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.title || !formData.content || !formData.category) {
+    if (
+      !formData.title ||
+      !formData.content ||
+      !formData.category ||
+      !formData.summary ||
+      !formData.story_version
+    ) {
       toast.error("Please fill all required fields");
       return;
     }
@@ -106,19 +136,14 @@ export default function CreatePostPage() {
     setLoading(true);
 
     try {
-      const slug = formData.title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)/g, "");
-
       const res = await fetch("/api/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
           ...formData,
-          slug,
-          status: "published",
+          readingTime,
+          status: "pending",
         }),
       });
 
@@ -130,8 +155,8 @@ export default function CreatePostPage() {
         return;
       }
 
-      toast.success("Post created successfully!");
-      router.push(`/post/${slug}`);
+      toast.success("Post submitted for review!");
+      router.push(`/dashboard`);
     } catch (error) {
       toast.error("Something went wrong");
       setLoading(false);
@@ -230,6 +255,11 @@ export default function CreatePostPage() {
                   </div>
                 )}
               </div>
+              {uploadProgress > 0 && uploadProgress < 100 && (
+                <p className="text-xs text-gray-500 mt-2">
+                  Uploading... {uploadProgress}%
+                </p>
+              )}
             </div>
 
             {/* Category */}
@@ -254,6 +284,26 @@ export default function CreatePostPage() {
               </select>
             </div>
 
+            {/* Summary */}
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg">
+              <label className="block text-sm font-semibold mb-2 text-gray-900 dark:text-white">
+                Summary (for summary mode) *
+              </label>
+              <Textarea
+                placeholder="Write a short summary for quick readers..."
+                value={formData.summary}
+                onChange={(e) =>
+                  setFormData({ ...formData, summary: e.target.value })
+                }
+                required
+                rows={4}
+                className="resize-none"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                {formData.summary.length} characters
+              </p>
+            </div>
+
             {/* Content */}
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg">
               <label className="block text-sm font-semibold mb-2 text-gray-900 dark:text-white">
@@ -270,7 +320,28 @@ export default function CreatePostPage() {
                 className="resize-none"
               />
               <p className="text-sm text-gray-500 mt-2">
-                {formData.content.length} characters
+                {formData.content.length} characters • Estimated reading time:{" "}
+                {readingTime} min
+              </p>
+            </div>
+
+            {/* Story Version */}
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg">
+              <label className="block text-sm font-semibold mb-2 text-gray-900 dark:text-white">
+                Story Version (for story mode) *
+              </label>
+              <Textarea
+                placeholder="Tell this post as a story..."
+                value={formData.story_version}
+                onChange={(e) =>
+                  setFormData({ ...formData, story_version: e.target.value })
+                }
+                required
+                rows={8}
+                className="resize-none"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                {formData.story_version.length} characters
               </p>
             </div>
 
@@ -281,7 +352,7 @@ export default function CreatePostPage() {
                 disabled={loading}
                 className="flex-1 bg-sage hover:bg-sage-light text-white font-semibold py-3 rounded-lg transition-all duration-300 hover:shadow-lg"
               >
-                {loading ? "Publishing..." : "Publish Post"}
+                {loading ? "Submitting..." : "Submit for Review"}
               </Button>
               <Button
                 type="button"

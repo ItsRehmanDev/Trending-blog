@@ -78,12 +78,15 @@ export default function PendingPosts() {
   };
 
   const handleDecline = async (postId: string) => {
+    const reason =
+      prompt("Add a rejection reason (visible to author):", "Needs improvements") ||
+      "Not specified";
     try {
       const res = await fetch("/api/admin/posts/approve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ postId, action: "decline" }),
+        body: JSON.stringify({ postId, action: "decline", reason }),
       });
 
       const data = await res.json();

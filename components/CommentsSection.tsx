@@ -32,6 +32,8 @@ export default function CommentsSection({ postId }: CommentProps) {
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [replyContent, setReplyContent] = useState("");
   const [loading, setLoading] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingContent, setEditingContent] = useState("");
 
   useEffect(() => {
     fetchComments();
@@ -122,6 +124,68 @@ export default function CommentsSection({ postId }: CommentProps) {
     }
   };
 
+  const handleLike = async (commentId: string) => {
+    try {
+      await fetch(`/api/comments/${commentId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "like" }),
+      });
+      fetchComments();
+    } catch (error) {
+      toast.error("Unable to like comment");
+    }
+  };
+
+  const handleReport = async (commentId: string) => {
+    const reason = prompt("Reason for report?", "Inappropriate") || "Inappropriate";
+    try {
+      await fetch(`/api/comments/${commentId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "report", reason }),
+      });
+      toast.success("Reported");
+    } catch (error) {
+      toast.error("Unable to report");
+    }
+  };
+
+  const handleDelete = async (commentId: string) => {
+    try {
+      const res = await fetch(`/api/comments/${commentId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        toast.error("Failed to delete");
+        return;
+      }
+      fetchComments();
+    } catch (error) {
+      toast.error("Failed to delete");
+    }
+  };
+
+  const handleSaveEdit = async (commentId: string) => {
+    if (!editingContent.trim()) return;
+    try {
+      const res = await fetch(`/api/comments/${commentId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: editingContent }),
+      });
+      if (!res.ok) {
+        toast.error("Failed to update");
+        return;
+      }
+      setEditingId(null);
+      setEditingContent("");
+      fetchComments();
+    } catch (error) {
+      toast.error("Failed to update");
+    }
+  };
+
   const renderComment = (comment: Comment, isReply = false) => (
     <motion.div
       key={comment._id}
@@ -153,9 +217,37 @@ export default function CommentsSection({ postId }: CommentProps) {
               {new Date(comment.createdAt).toLocaleDateString()}
             </span>
           </div>
-          <p className="text-sm sm:text-base text-sage-700 dark:text-sage-300 break-words">
-            {comment.content}
-          </p>
+          {editingId === comment._id ? (
+            <div className="space-y-2">
+              <textarea
+                value={editingContent}
+                onChange={(e) => setEditingContent(e.target.value)}
+                className="w-full border rounded-lg p-2 text-sm"
+                rows={3}
+              />
+              <div className="flex gap-2 text-xs">
+                <button
+                  onClick={() => handleSaveEdit(comment._id)}
+                  className="px-3 py-1 bg-sage text-white rounded"
+                >
+                  Save
+                </button>
+                <button
+                  onClick={() => {
+                    setEditingId(null);
+                    setEditingContent("");
+                  }}
+                  className="px-3 py-1 border rounded"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm sm:text-base text-sage-700 dark:text-sage-300 break-words">
+              {comment.content}
+            </p>
+          )}
           {!isReply && (
             <button
               onClick={() =>
@@ -166,6 +258,23 @@ export default function CommentsSection({ postId }: CommentProps) {
               <FaReply /> Reply
             </button>
           )}
+          <div className="flex gap-3 text-xs text-sage-500 mt-2">
+            <button onClick={() => handleLike(comment._id)}>Like</button>
+            {session?.user?.id === comment.author._id && (
+              <>
+                <button
+                  onClick={() => {
+                    setEditingId(comment._id);
+                    setEditingContent(comment.content);
+                  }}
+                >
+                  Edit
+                </button>
+                <button onClick={() => handleDelete(comment._id)}>Delete</button>
+              </>
+            )}
+            <button onClick={() => handleReport(comment._id)}>Report</button>
+          </div>
         </div>
       </div>
 

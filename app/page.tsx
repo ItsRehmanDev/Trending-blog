@@ -9,31 +9,60 @@ import Category from "@/models/Category";
 import { Suspense } from "react";
 
 async function getData() {
-  await connectDB();
+  try {
+    await connectDB();
 
-  const [postsRaw, featuredRaw, categoriesRaw] = await Promise.all([
-    Post.find({ status: "published" })
-      .sort({ createdAt: -1 })
-      .limit(12)
-      .populate("author", "username avatar")
-      .populate("category", "name slug color")
-      .lean(),
-    Post.find({ status: "published", featured: true })
-      .limit(3)
-      .populate("author", "username avatar")
-      .populate("category", "name slug color")
-      .lean(),
-    Category.find().lean(),
-  ]);
+    const [postsRaw, featuredRaw, categoriesRaw] = await Promise.all([
+      Post.find({ status: "approved" })
+        .sort({ createdAt: -1 })
+        .limit(12)
+        .populate("author", "username avatar")
+        .populate("category", "name slug color")
+        .lean()
+        .maxTimeMS(5000),
+      Post.find({ status: "approved", featured: true })
+        .limit(3)
+        .populate("author", "username avatar")
+        .populate("category", "name slug color")
+        .lean()
+        .maxTimeMS(5000),
+      Category.find().lean().maxTimeMS(3000),
+    ]);
 
-  // Serialization helper
-  const serialize = (data: any) => JSON.parse(JSON.stringify(data));
+    // Serialization helper
+    const serialize = (data: any) => JSON.parse(JSON.stringify(data));
 
-  return {
-    posts: serialize(postsRaw),
-    featuredPosts: serialize(featuredRaw),
-    categories: serialize(categoriesRaw),
-  };
+    return {
+      posts: serialize(postsRaw),
+      featuredPosts: serialize(featuredRaw),
+      categories: serialize(categoriesRaw),
+    };
+  } catch (error) {
+    console.error("HomePage getData error:", error);
+    // Return mock data as fallback
+    return {
+      posts: [],
+      featuredPosts: [],
+      categories: [
+        {
+          _id: "1",
+          name: "Technology",
+          slug: "technology",
+          color: "#778873",
+          icon: "FaLaptop",
+          postCount: 0,
+        },
+        {
+          _id: "2",
+          name: "Design",
+          slug: "design",
+          color: "#A1BC98",
+          icon: "FaPalette",
+          postCount: 0,
+        },
+      ],
+    };
+  }
 }
 
 // Client wrapper for Motion components
@@ -44,6 +73,9 @@ import {
   MotionButton,
   MotionH2,
 } from "@/components/MotionWrapper";
+
+// Enable static generation with revalidation for better performance
+export const revalidate = 60; // Revalidate every 60 seconds
 
 export default async function HomePage() {
   const { posts, featuredPosts, categories } = await getData();
@@ -165,10 +197,16 @@ export default async function HomePage() {
                     <>
                       <div className="relative h-48 sm:h-56 lg:h-64 overflow-hidden">
                         <Image
-                          src={post.thumbnail}
+                          src={
+                            post.thumbnail_url ||
+                            post.thumbnail ||
+                            "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800"
+                          }
                           alt={post.title}
                           fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                           className="object-cover group-hover:scale-110 transition-transform duration-500"
+                          loading="lazy"
                         />
                         <div
                           className="absolute top-3 sm:top-4 right-3 sm:right-4 px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-semibold shadow-lg"
@@ -238,10 +276,16 @@ export default async function HomePage() {
                 <>
                   <div className="relative h-44 sm:h-48 lg:h-52 overflow-hidden">
                     <Image
-                      src={post.thumbnail}
+                      src={
+                        post.thumbnail_url ||
+                        post.thumbnail ||
+                        "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800"
+                      }
                       alt={post.title}
                       fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       className="object-cover group-hover:scale-110 transition-transform duration-500"
+                      loading="lazy"
                     />
                   </div>
 

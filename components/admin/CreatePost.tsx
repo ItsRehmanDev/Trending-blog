@@ -17,20 +17,33 @@ import RichTextEditor from "./RichTextEditor";
 export default function CreatePost() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [summary, setSummary] = useState("");
+  const [storyVersion, setStoryVersion] = useState("");
   const [category, setCategory] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
   const [thumbnail, setThumbnail] = useState("");
-  const [status, setStatus] = useState<"draft" | "published" | "scheduled">(
-    "draft"
+  const [status, setStatus] = useState<"pending" | "approved" | "rejected">(
+    "pending"
   );
   const [scheduledFor, setScheduledFor] = useState("");
   const [featured, setFeatured] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [readingTime, setReadingTime] = useState(1);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   useEffect(() => {
     fetchCategories();
   }, []);
+
+  useEffect(() => {
+    const words = content
+      .replace(/<[^>]*>/g, "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean).length;
+    setReadingTime(Math.max(1, Math.ceil(words / 200)));
+  }, [content]);
 
   const fetchCategories = async () => {
     try {
@@ -44,13 +57,33 @@ export default function CreatePost() {
 
   const onDrop = (acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        setThumbnail(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => setThumbnail(reader.result as string);
+    reader.readAsDataURL(file);
+
+    const form = new FormData();
+    form.append("file", file);
+    setUploadProgress(5);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/upload");
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        setUploadProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        const data = JSON.parse(xhr.responseText);
+        setThumbnail(data.url);
+      } else {
+        toast.error("Image upload failed");
+      }
+    };
+    xhr.onerror = () => toast.error("Image upload failed");
+    xhr.send(form);
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -73,7 +106,7 @@ export default function CreatePost() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!title || !content || !thumbnail || !category) {
+    if (!title || !content || !thumbnail || !category || !summary || !storyVersion) {
       toast.error("Please fill in all required fields");
       return;
     }
@@ -90,12 +123,15 @@ export default function CreatePost() {
         body: JSON.stringify({
           title,
           content,
+          summary,
+          story_version: storyVersion,
           thumbnail,
           category,
-          metaDescription,
+          metaDescription: metaDescription || summary,
           status,
           scheduledFor: scheduledFor || null,
           featured,
+          readingTime,
         }),
       });
 
@@ -118,12 +154,16 @@ export default function CreatePost() {
   const resetForm = () => {
     setTitle("");
     setContent("");
+    setSummary("");
+    setStoryVersion("");
     setCategory("");
     setMetaDescription("");
     setThumbnail("");
-    setStatus("draft");
+    setStatus("pending");
     setScheduledFor("");
     setFeatured(false);
+    setReadingTime(1);
+    setUploadProgress(0);
   };
 
   return (
@@ -158,17 +198,45 @@ export default function CreatePost() {
                   <Tooltip text="Write your article content here. Use the rich text editor for formatting, adding images, code blocks, and more." />
                 </label>
                 <RichTextEditor value={content} onChange={setContent} />
+                <p className="text-xs text-muted-foreground mt-2">
+                  Estimated reading time: {readingTime} min
+                </p>
               </div>
 
               <div>
                 <label className="block font-semibold mb-2">
-                  Excerpt / Summary
-                  <Tooltip text="A brief description that appears in search results and post previews. Auto-generate from content or write your own." />
+                  Summary (used in summary mode) *
+                  <Tooltip text="Short overview displayed in summary mode and previews." />
+                </label>
+                <Textarea
+                  value={summary}
+                  onChange={(e) => setSummary(e.target.value)}
+                  placeholder="Brief description of your post..."
+                  rows={3}
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">
+                  Story Version (used in story mode) *
+                </label>
+                <Textarea
+                  value={storyVersion}
+                  onChange={(e) => setStoryVersion(e.target.value)}
+                  placeholder="Tell this article as a story..."
+                  rows={5}
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">
+                  Meta Description
+                  <Tooltip text="Used for SEO snippets. Defaults to summary if left blank." />
                 </label>
                 <Textarea
                   value={metaDescription}
                   onChange={(e) => setMetaDescription(e.target.value)}
-                  placeholder="Brief description of your post..."
+                  placeholder="Brief description for search engines..."
                   rows={3}
                 />
                 <Button
@@ -218,6 +286,11 @@ export default function CreatePost() {
                 </div>
               )}
             </div>
+            {uploadProgress > 0 && uploadProgress < 100 && (
+              <p className="text-xs text-muted-foreground mt-2">
+                Uploading... {uploadProgress}%
+              </p>
+            )}
           </Card>
 
           {/* Category */}
@@ -253,16 +326,16 @@ export default function CreatePost() {
                   onChange={(e) => setStatus(e.target.value as any)}
                   className="w-full p-2 rounded-lg border border-sage-light focus:ring-2 focus:ring-sage"
                 >
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
-                  <option value="scheduled">Scheduled</option>
+                  <option value="pending">Pending Review</option>
+                  <option value="approved">Approved (publish now)</option>
+                  <option value="rejected">Rejected</option>
                 </select>
               </div>
 
-              {status === "scheduled" && (
+              {status === "approved" && (
                 <div>
                   <label className="flex items-center gap-2 mb-2">
-                    <FaCalendar /> Schedule Date
+                    <FaCalendar /> Publish Date
                   </label>
                   <Input
                     type="datetime-local"

@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
     const userId = (session.user as any).id;
 
     // Get user's posts
-    const posts = await Post.find({ author: userId, status: "published" })
+    const posts = await Post.find({ author: userId, status: "approved" })
       .populate("category", "name color")
       .sort({ createdAt: -1 })
       .lean();

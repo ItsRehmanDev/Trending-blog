@@ -16,6 +16,11 @@ export interface IComment {
   parentComment?: mongoose.Types.ObjectId;
   replies: mongoose.Types.ObjectId[];
   isEdited: boolean;
+  likedBy?: mongoose.Types.ObjectId[];
+  reports?: {
+    user: mongoose.Types.ObjectId;
+    reason: string;
+  }[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -45,6 +50,18 @@ const CommentSchema = new Schema<IComment>(
       sad: { type: Number, default: 0 },
       angry: { type: Number, default: 0 },
     },
+    likedBy: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
+    reports: [
+      {
+        user: { type: Schema.Types.ObjectId, ref: "User" },
+        reason: { type: String, default: "" },
+      },
+    ],
     parentComment: {
       type: Schema.Types.ObjectId,
       ref: 'Comment',

@@ -6,20 +6,24 @@ export interface IPost {
   slug: string;
   content: string;
   excerpt: string;
-  thumbnail: string;
+  summary: string; // Summary for summary mode
+  story_version: string; // Story version for story mode
+  thumbnail_url: string; // Publicly served thumbnail
   author: mongoose.Types.ObjectId;
   category: mongoose.Types.ObjectId;
   tags: string[];
   metaDescription: string;
   metaKeywords: string[];
-  status: "draft" | "published" | "scheduled";
-  approved: boolean;
+  status: "pending" | "approved" | "rejected"; // Moderation workflow
+  rejection_reason?: string; // Reason for rejection
   reviewed?: boolean;
   approvedBy?: mongoose.Types.ObjectId;
   approvedAt?: Date;
   scheduledFor?: Date;
   views: number;
   likes: number;
+  comments_count: number; // Track comment count
+  bookmarks_count?: number;
   readingTime: number;
   aiSummary?: string;
   audioVersion?: string;
@@ -58,9 +62,19 @@ const PostSchema = new Schema<IPost>(
       type: String,
       maxlength: 500,
     },
-    thumbnail: {
+    summary: {
+      type: String,
+      default: "",
+      maxlength: 800,
+    },
+    story_version: {
+      type: String,
+      default: "",
+    },
+    thumbnail_url: {
       type: String,
       required: true,
+      index: true,
     },
     author: {
       type: Schema.Types.ObjectId,
@@ -89,16 +103,17 @@ const PostSchema = new Schema<IPost>(
     ],
     status: {
       type: String,
-      enum: ["draft", "published", "scheduled"],
-      default: "draft",
-    },
-    approved: {
-      type: Boolean,
-      default: false,
+      enum: ["pending", "approved", "rejected"],
+      default: "pending",
     },
     reviewed: {
       type: Boolean,
       default: false,
+    },
+    rejection_reason: {
+      type: String,
+      default: "",
+      maxlength: 500,
     },
     approvedBy: {
       type: Schema.Types.ObjectId,
@@ -115,6 +130,14 @@ const PostSchema = new Schema<IPost>(
       default: 0,
     },
     likes: {
+      type: Number,
+      default: 0,
+    },
+    bookmarks_count: {
+      type: Number,
+      default: 0,
+    },
+    comments_count: {
       type: Number,
       default: 0,
     },
@@ -152,8 +175,19 @@ const PostSchema = new Schema<IPost>(
   },
   {
     timestamps: true,
-  }
+  },
 );
+
+// Keep thumbnail & thumbnail_url in sync for backward compatibility
+PostSchema.pre("save", function (next) {
+  if ((this as any).thumbnail_url && !(this as any).thumbnail) {
+    (this as any).thumbnail = (this as any).thumbnail_url;
+  }
+  if ((this as any).thumbnail && !(this as any).thumbnail_url) {
+    (this as any).thumbnail_url = (this as any).thumbnail;
+  }
+  next();
+});
 
 PostSchema.index({ status: 1, publishedAt: -1 });
 PostSchema.index({ category: 1 });

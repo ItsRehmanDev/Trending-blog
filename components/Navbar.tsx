@@ -117,15 +117,6 @@ export default function Navbar() {
                       className="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-sage-200 dark:border-sage-700 overflow-hidden"
                     >
                       <Link
-                        href={`/user/${session.user.name}`}
-                        onClick={() => setShowUserMenu(false)}
-                      >
-                        <div className="px-4 py-3 hover:bg-sage-100 dark:hover:bg-sage-900/30 flex items-center gap-3 cursor-pointer border-b border-sage-200 dark:border-sage-700 text-sage-800 dark:text-white transition-colors">
-                          <FaUserCircle className="text-sage-600 dark:text-sage-300" />
-                          <span>My Profile</span>
-                        </div>
-                      </Link>
-                      <Link
                         href={
                           (session.user as any).role === "admin"
                             ? "/admin"
@@ -146,18 +137,9 @@ export default function Navbar() {
                         href="/settings"
                         onClick={() => setShowUserMenu(false)}
                       >
-                        <div className="px-4 py-3 hover:bg-sage-100 dark:hover:bg-sage-900/30 flex items-center gap-3 cursor-pointer text-sage-800 dark:text-white transition-colors">
+                        <div className="px-4 py-3 hover:bg-sage-100 dark:hover:bg-sage-900/30 flex items-center gap-3 cursor-pointer border-b border-sage-200 dark:border-sage-700 text-sage-800 dark:text-white transition-colors">
                           <FaUser className="text-sage-600 dark:text-sage-300" />
                           <span>Settings</span>
-                        </div>
-                      </Link>
-                      <Link
-                        href="/create-post"
-                        onClick={() => setShowUserMenu(false)}
-                      >
-                        <div className="px-4 py-3 hover:bg-sage-100 dark:hover:bg-sage-900/30 flex items-center gap-3 cursor-pointer text-sage-800 dark:text-white border-b border-sage-200 dark:border-sage-700 transition-colors">
-                          <FaPlus className="text-sage-600 dark:text-sage-300" />
-                          <span>Create Post</span>
                         </div>
                       </Link>
                       <div

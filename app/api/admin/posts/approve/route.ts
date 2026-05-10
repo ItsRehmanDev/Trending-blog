@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { postId, action } = await request.json();
+    const { postId, action, reason } = await request.json();
 
     if (!postId || !action) {
       return NextResponse.json(
@@ -43,28 +43,52 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "approve") {
-      post.approved = true;
+      post.status = "approved";
       post.reviewed = true;
+      post.rejection_reason = "";
       post.approvedBy = userId;
       post.approvedAt = new Date();
-      if (post.status === "draft") {
-        post.status = "published";
-        post.publishedAt = new Date();
-      }
+      post.publishedAt = new Date();
       await post.save();
+
+      // Notify author
+      const Notification = (await import("@/models/Notification")).default;
+      await Notification.create({
+        recipient: post.author,
+        sender: userId,
+        type: "post_approved",
+        post: post._id,
+        message: `Your post "${post.title}" has been approved.`,
+        read: false,
+      });
 
       return NextResponse.json({
         message: "Post approved successfully",
         post,
       });
-    } else if (action === "decline") {
-      post.approved = false;
+    } else if (action === "decline" || action === "reject") {
+      post.status = "rejected";
       post.reviewed = true;
-      post.status = "draft";
+      post.rejection_reason = reason || "Not specified";
+      post.approvedBy = userId;
+      post.approvedAt = new Date();
       await post.save();
 
+      // Notify author
+      const Notification = (await import("@/models/Notification")).default;
+      await Notification.create({
+        recipient: post.author,
+        sender: userId,
+        type: "post_rejected",
+        post: post._id,
+        message: `Your post "${post.title}" was rejected. Reason: ${
+          post.rejection_reason
+        }`,
+        read: false,
+      });
+
       return NextResponse.json({
-        message: "Post declined successfully",
+        message: "Post rejected successfully",
         post,
       });
     } else {

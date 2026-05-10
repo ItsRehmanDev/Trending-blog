@@ -9,6 +9,8 @@ export interface IUser {
   avatar?: string;
   bio?: string;
   badges: string[];
+  followers?: mongoose.Types.ObjectId[];
+  following?: mongoose.Types.ObjectId[];
   readingStats: {
     totalPosts: number;
     totalTime: number;
@@ -55,6 +57,18 @@ const UserSchema = new Schema<IUser>(
     badges: [
       {
         type: String,
+      },
+    ],
+    followers: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
+    following: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "User",
       },
     ],
     readingStats: {

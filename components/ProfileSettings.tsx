@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { motion } from "framer-motion";
-import { FaCamera, FaUser, FaSave } from "react-icons/fa";
+import { FaCamera, FaUser, FaSave, FaTrash } from "react-icons/fa";
 import { useDropzone } from "react-dropzone";
 import Image from "next/image";
 import toast from "react-hot-toast";
@@ -19,6 +19,7 @@ export default function ProfileSettings() {
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
   const [avatarPreview, setAvatarPreview] = useState("");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
     if (session?.user) {
@@ -105,6 +106,34 @@ export default function ProfileSettings() {
       console.error("Update profile error:", error);
       toast.error(error.message || "An error occurred");
     } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch("/api/user/delete", {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        toast.error(data.error || "Failed to delete account");
+        setLoading(false);
+        return;
+      }
+
+      toast.success("Account deleted successfully!");
+      setShowDeleteConfirm(false);
+
+      // Sign out and redirect
+      await signOut({ redirect: true, callbackUrl: "/" });
+    } catch (error: any) {
+      console.error("Delete account error:", error);
+      toast.error(error.message || "An error occurred");
       setLoading(false);
     }
   };
@@ -208,6 +237,63 @@ export default function ProfileSettings() {
             </>
           )}
         </Button>
+      </motion.div>
+
+      {/* Delete Account Section */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="bg-red-50 dark:bg-red-900/20 rounded-xl shadow-lg p-6 sm:p-8 border-2 border-red-200 dark:border-red-800"
+      >
+        <h2 className="text-2xl font-bold text-red-700 dark:text-red-400 mb-4 flex items-center gap-2">
+          <FaTrash /> Delete Account
+        </h2>
+        <p className="text-red-600 dark:text-red-300 mb-6">
+          Permanently delete your account and all associated data. This action
+          cannot be undone.
+        </p>
+
+        {!showDeleteConfirm ? (
+          <Button
+            type="button"
+            onClick={() => setShowDeleteConfirm(true)}
+            disabled={loading}
+            className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-lg shadow-lg transition-all"
+          >
+            <FaTrash className="mr-2" /> Delete My Account
+          </Button>
+        ) : (
+          <div className="space-y-4">
+            <div className="bg-red-100 dark:bg-red-900/30 p-4 rounded-lg border-l-4 border-red-600">
+              <p className="text-red-700 dark:text-red-300 font-semibold mb-2">
+                ⚠️ Are you sure?
+              </p>
+              <p className="text-red-600 dark:text-red-400 text-sm">
+                This will permanently delete your account and all your posts,
+                comments, and data. This cannot be reversed.
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <Button
+                type="button"
+                onClick={() => setShowDeleteConfirm(false)}
+                disabled={loading}
+                className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 rounded-lg"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={handleDeleteAccount}
+                disabled={loading}
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-lg"
+              >
+                {loading ? "Deleting..." : "Yes, Delete Account"}
+              </Button>
+            </div>
+          </div>
+        )}
       </motion.div>
     </form>
   );

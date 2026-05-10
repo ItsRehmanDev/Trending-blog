@@ -13,17 +13,21 @@ export default function SearchPage() {
   const [categories, setCategories] = useState<any[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const [author, setAuthor] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   useEffect(() => {
     fetchCategories();
   }, []);
 
   useEffect(() => {
-    if (query || selectedCategory) {
+    const handler = setTimeout(() => {
       searchPosts();
-    }
+    }, 400);
+    return () => clearTimeout(handler);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, selectedCategory]);
+  }, [query, selectedCategory, author, page]);
 
   const fetchCategories = async () => {
     try {
@@ -36,17 +40,32 @@ export default function SearchPage() {
   };
 
   const searchPosts = async () => {
+    if (!query.trim() && !selectedCategory && !author.trim()) {
+      setPosts([]);
+      return;
+    }
+
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      if (query) params.append("search", query);
+      if (query.trim()) params.append("search", query.trim());
       if (selectedCategory) params.append("category", selectedCategory);
+      if (author.trim()) params.append("author", author.trim());
+      params.append("page", page.toString());
+      params.append("limit", "9");
 
-      const res = await fetch(`/api/posts?${params}`);
+      const res = await fetch(`/api/posts?${params}`, {
+        // Cache for 1 minute
+        headers: {
+          "Cache-Control": "max-age=60",
+        },
+      });
       const data = await res.json();
       setPosts(data.posts || []);
+      setTotalPages(data.pagination?.pages || 1);
     } catch (error) {
       console.error("Error searching posts:", error);
+      setPosts([]);
     } finally {
       setLoading(false);
     }
@@ -71,12 +90,18 @@ export default function SearchPage() {
               type="text"
               placeholder="Search for posts, topics, authors..."
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setPage(1);
+                setQuery(e.target.value);
+              }}
               className="pl-12 pr-12 py-6 text-lg"
             />
             {query && (
               <button
-                onClick={() => setQuery("")}
+                onClick={() => {
+                  setQuery("");
+                  setPage(1);
+                }}
                 className="absolute right-4 top-1/2 transform -translate-y-1/2"
               >
                 <FaTimes className="text-sage text-xl" />
@@ -92,14 +117,31 @@ export default function SearchPage() {
           transition={{ delay: 0.2 }}
           className="mb-12"
         >
-          <h2 className="text-2xl font-bold mb-6 text-center">
-            Filter by Category
-          </h2>
-          <div className="flex flex-wrap gap-4 justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <h2 className="text-2xl font-bold text-center">
+              Filter by Category
+            </h2>
+            <div className="w-full max-w-sm">
+              <Input
+                type="text"
+                placeholder="Filter by author username..."
+                value={author}
+                onChange={(e) => {
+                  setPage(1);
+                  setAuthor(e.target.value);
+                }}
+                className="py-3"
+              />
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-4 justify-center mt-6">
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => setSelectedCategory("")}
+              onClick={() => {
+                setSelectedCategory("");
+                setPage(1);
+              }}
               className={`px-6 py-3 rounded-full font-semibold transition-all ${
                 selectedCategory === ""
                   ? "bg-sage text-white"
@@ -114,7 +156,10 @@ export default function SearchPage() {
                 key={category._id}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => setSelectedCategory(category._id)}
+                onClick={() => {
+                  setSelectedCategory(category._id);
+                  setPage(1);
+                }}
                 className={`px-6 py-3 rounded-full font-semibold transition-all ${
                   selectedCategory === category._id
                     ? "text-white"
@@ -215,6 +260,27 @@ export default function SearchPage() {
               </motion.div>
             </AnimatePresence>
           )}
+        </div>
+
+        {/* Pagination */}
+        <div className="flex justify-center items-center gap-4 mt-10">
+          <button
+            disabled={page <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            className="px-4 py-2 rounded-lg border disabled:opacity-50"
+          >
+            Previous
+          </button>
+          <span className="text-sm text-muted-foreground">
+            Page {page} of {totalPages}
+          </span>
+          <button
+            disabled={page >= totalPages}
+            onClick={() => setPage((p) => p + 1)}
+            className="px-4 py-2 rounded-lg border disabled:opacity-50"
+          >
+            Next
+          </button>
         </div>
       </div>
     </div>

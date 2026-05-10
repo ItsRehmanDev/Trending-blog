@@ -1,16 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import Category from "@/models/Category";
-import { generateSlug } from "@/lib/utils";
+import { generateSlug, sanitizeInput } from "@/lib/utils";
+import { cache, withCache } from "@/lib/cache";
 
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 
 export async function GET() {
   try {
-    await connectDB();
-
-    const categories = await Category.find().sort({ viewCount: -1, name: 1 });
+    // Cache categories for 10 minutes (they don't change often)
+    const categories = await withCache(
+      "categories:all",
+      async () => {
+        await connectDB();
+        return await Category.find().sort({ viewCount: -1, name: 1 }).lean();
+      },
+      600,
+    );
 
     return NextResponse.json(categories);
   } catch (error) {
@@ -64,7 +71,7 @@ export async function POST(request: NextRequest) {
     if (!session?.user || (session.user as any).role !== "admin") {
       return NextResponse.json(
         { error: "Unauthorized - Admin access required" },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
@@ -81,7 +88,7 @@ export async function POST(request: NextRequest) {
     if (existingCategory) {
       return NextResponse.json(
         { error: "Category already exists" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -93,12 +100,15 @@ export async function POST(request: NextRequest) {
       icon: icon || "FaFolder",
     });
 
+    // Invalidate cache
+    cache.delete("categories:all");
+
     return NextResponse.json(category, { status: 201 });
   } catch (error) {
     console.error("Create category error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

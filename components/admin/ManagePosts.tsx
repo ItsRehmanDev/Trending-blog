@@ -40,6 +40,9 @@ export default function ManagePosts() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editStatus, setEditStatus] = useState<"approved" | "pending" | "rejected">("pending");
 
   useEffect(() => {
     fetchPosts();
@@ -47,7 +50,7 @@ export default function ManagePosts() {
 
   const fetchPosts = async () => {
     try {
-      const res = await fetch("/api/posts?limit=100", {
+      const res = await fetch("/api/posts?limit=200&status=all", {
         credentials: "include",
       });
       const data = await res.json();
@@ -88,6 +91,33 @@ export default function ManagePosts() {
       toast.error(error.message || "An error occurred while deleting");
     } finally {
       setDeleting(null);
+    }
+  };
+
+  const handleEdit = (post: Post) => {
+    setEditingId(post._id);
+    setEditTitle(post.title);
+    setEditStatus((post.status as any) || "pending");
+  };
+
+  const handleSaveEdit = async (postId: string) => {
+    try {
+      const res = await fetch(`/api/posts/${postId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ title: editTitle, status: editStatus }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        toast.error(data.error || "Failed to update post");
+        return;
+      }
+      toast.success("Post updated");
+      setEditingId(null);
+      fetchPosts();
+    } catch (error) {
+      toast.error("Failed to update post");
     }
   };
 
@@ -140,8 +170,9 @@ export default function ManagePosts() {
               className="pl-10 pr-8 py-2 border border-sage-300 dark:border-sage-700 rounded-lg bg-white dark:bg-gray-900 text-sage-800 dark:text-sage-100 appearance-none cursor-pointer"
             >
               <option value="all">All Status</option>
-              <option value="published">Published</option>
-              <option value="draft">Draft</option>
+              <option value="approved">Approved</option>
+              <option value="pending">Pending</option>
+              <option value="rejected">Rejected</option>
             </select>
           </div>
         </div>
@@ -179,9 +210,11 @@ export default function ManagePosts() {
                   />
                   <div
                     className={`absolute top-2 right-2 px-2 py-1 rounded-full text-xs font-semibold ${
-                      post.status === "published"
+                      post.status === "approved"
                         ? "bg-green-500 text-white"
-                        : "bg-yellow-500 text-white"
+                        : post.status === "pending"
+                        ? "bg-yellow-500 text-white"
+                        : "bg-red-500 text-white"
                     }`}
                   >
                     {post.status}
@@ -237,6 +270,39 @@ export default function ManagePosts() {
 
                   {/* Action Buttons */}
                   <div className="flex gap-2 flex-wrap">
+                    {editingId === post._id ? (
+                      <div className="flex flex-col gap-2 w-full">
+                        <input
+                          value={editTitle}
+                          onChange={(e) => setEditTitle(e.target.value)}
+                          className="w-full border rounded p-2"
+                        />
+                        <select
+                          value={editStatus}
+                          onChange={(e) => setEditStatus(e.target.value as any)}
+                          className="border rounded p-2"
+                        >
+                          <option value="approved">Approved</option>
+                          <option value="pending">Pending</option>
+                          <option value="rejected">Rejected</option>
+                        </select>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => handleSaveEdit(post._id)}
+                            className="px-4 py-2 bg-sage text-white rounded"
+                          >
+                            Save
+                          </button>
+                          <button
+                            onClick={() => setEditingId(null)}
+                            className="px-4 py-2 border rounded"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
+
                     <Link href={`/post/${post.slug}`} target="_blank">
                       <motion.button
                         whileHover={{ scale: 1.05 }}
@@ -246,6 +312,15 @@ export default function ManagePosts() {
                         <FaEye /> View
                       </motion.button>
                     </Link>
+
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => handleEdit(post)}
+                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold flex items-center gap-2 text-sm shadow-lg"
+                    >
+                      <FaEdit /> Edit
+                    </motion.button>
 
                     <motion.button
                       whileHover={{ scale: 1.05 }}

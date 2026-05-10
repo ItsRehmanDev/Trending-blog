@@ -59,6 +59,10 @@ export async function GET(
   const { id } = await params;
 
   try {
+    const session = await getServerSession(authOptions);
+    const sessionUserId = session?.user?.id;
+    const sessionRole = (session?.user as any)?.role;
+
     await connectDB();
 
     // Check if id is a valid MongoDB ObjectId
@@ -84,6 +88,16 @@ export async function GET(
         return NextResponse.json(mockPost);
       }
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+
+    const isOwner = sessionUserId && post.author?.toString?.() === sessionUserId;
+    const isAdmin = sessionRole === "admin";
+
+    if (post.status !== "approved" && !isOwner && !isAdmin) {
+      return NextResponse.json(
+        { error: "Post awaiting moderation" },
+        { status: 403 }
+      );
     }
 
     // Increment views

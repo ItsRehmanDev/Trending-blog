@@ -15,9 +15,9 @@ export const isValidEmail = (email: string): boolean => {
 };
 
 // Password ki strength check karta hai
-// Kam se kam 8 characters, uppercase, lowercase aur number chahiye
+// Kam se kam 8 characters aur uppercase letter chahiye
 export const isStrongPassword = (
-  password: string
+  password: string,
 ): { isValid: boolean; message?: string } => {
   if (password.length < 8) {
     return {
@@ -29,18 +29,6 @@ export const isStrongPassword = (
     return {
       isValid: false,
       message: "Password must contain at least one uppercase letter",
-    };
-  }
-  if (!/[a-z]/.test(password)) {
-    return {
-      isValid: false,
-      message: "Password must contain at least one lowercase letter",
-    };
-  }
-  if (!/[0-9]/.test(password)) {
-    return {
-      isValid: false,
-      message: "Password must contain at least one number",
     };
   }
   return { isValid: true };
@@ -57,7 +45,7 @@ export const hashPassword = async (password: string): Promise<string> => {
 // Password comparison - plain password ko hashed password se compare karo
 export const comparePassword = async (
   password: string,
-  hashedPassword: string
+  hashedPassword: string,
 ): Promise<boolean> => {
   return bcrypt.compare(password, hashedPassword);
 };
@@ -65,7 +53,7 @@ export const comparePassword = async (
 // JWT token generation with better payload
 export const generateToken = (
   userId: string,
-  role: string = "user"
+  role: string = "user",
 ): string => {
   return jwt.sign(
     {
@@ -74,12 +62,12 @@ export const generateToken = (
       iat: Math.floor(Date.now() / 1000),
     },
     JWT_SECRET,
-    { expiresIn: "7d" }
+    { expiresIn: "7d" },
   );
 };
 
 export const verifyToken = (
-  token: string
+  token: string,
 ): { userId: string; role?: string } | null => {
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as {
@@ -125,7 +113,7 @@ export const generateSlug = (title: string): string => {
 // Meta description aur previews ke liye use hota hai
 export const generateExcerpt = (
   content: string,
-  length: number = 160 // Default 160 characters (SEO best practice)
+  length: number = 160, // Default 160 characters (SEO best practice)
 ): string => {
   // HTML tags aur extra spaces remove karo
   const text = content
@@ -229,7 +217,7 @@ export const generateAISummary = (content: string): string => {
 
 export const autoSuggestCategory = (
   content: string,
-  categories: any[]
+  categories: any[],
 ): string => {
   const keywords = extractKeywords(content);
   let bestMatch = categories[0]?.name || "General";
@@ -295,7 +283,7 @@ export const formatFileSize = (bytes: number): string => {
 // Debounce function
 export const debounce = <T extends (...args: any[]) => any>(
   func: T,
-  wait: number
+  wait: number,
 ): ((...args: Parameters<T>) => void) => {
   let timeout: NodeJS.Timeout;
   return (...args: Parameters<T>) => {
@@ -307,7 +295,7 @@ export const debounce = <T extends (...args: any[]) => any>(
 // Throttle function
 export const throttle = <T extends (...args: any[]) => any>(
   func: T,
-  limit: number
+  limit: number,
 ): ((...args: Parameters<T>) => void) => {
   let inThrottle: boolean;
   return (...args: Parameters<T>) => {

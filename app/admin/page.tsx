@@ -11,12 +11,14 @@ import {
   FaChartBar,
   FaHome,
   FaClock,
+  FaUsers,
 } from "react-icons/fa";
 import CreatePost from "@/components/admin/CreatePost";
 import ManageCategories from "@/components/admin/ManageCategories";
 import Analytics from "@/components/admin/Analytics";
 import PendingPosts from "@/components/admin/PendingPosts";
 import ManagePosts from "@/components/admin/ManagePosts";
+import UserManager from "@/components/admin/UserManager";
 import Link from "next/link";
 
 export default function AdminPage() {
@@ -29,6 +31,7 @@ export default function AdminPage() {
     { id: "posts", label: "Manage Posts", icon: <FaList /> },
     { id: "categories", label: "Categories", icon: <FaTags /> },
     { id: "analytics", label: "Analytics", icon: <FaChartBar /> },
+    { id: "users", label: "Users", icon: <FaUsers /> },
   ];
 
   return (
@@ -112,6 +115,7 @@ export default function AdminPage() {
             {activeTab === "categories" && <ManageCategories />}
             {activeTab === "analytics" && <Analytics />}
             {activeTab === "posts" && <ManagePosts />}
+            {activeTab === "users" && <UserManager />}
           </motion.div>
         </main>
       </div>

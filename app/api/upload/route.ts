@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import fs from "fs/promises";
+import path from "path";
+import crypto from "crypto";
 
 // Yeh route file upload handle karta hai
 // File ko cloud storage mein upload karke URL return karta hai
@@ -22,44 +25,41 @@ export async function POST(request: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // Production environment check karo
-    // Production mein cloud storage (Cloudinary/S3) use karna chahiye
-    if (
-      process.env.NODE_ENV === "production" &&
-      !process.env.CLOUDINARY_URL &&
-      !process.env.AWS_S3_BUCKET
-    ) {
-      console.warn("⚠️ File upload not configured for production");
+    // Basic validation
+    if (!file.type.startsWith("image/")) {
       return NextResponse.json(
-        {
-          error:
-            "File upload is not configured. Please configure Cloudinary or AWS S3.",
-          uploadConfigured: false,
-        },
-        { status: 501 } // Not Implemented
+        { error: "Only image uploads are allowed" },
+        { status: 400 }
+      );
+    }
+    const MAX_BYTES = 5 * 1024 * 1024; // 5MB
+    if (buffer.length > MAX_BYTES) {
+      return NextResponse.json(
+        { error: "Image too large (max 5MB)" },
+        { status: 400 }
       );
     }
 
-    // Development mode mein placeholder URL return karo
-    // Production ke liye yahan Cloudinary ya S3 upload code add karo
-    if (process.env.NODE_ENV === "development") {
-      console.log("ℹ️ Development mode: Using placeholder image URL");
-      const placeholderUrl = `https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800`;
-      return NextResponse.json({
-        url: placeholderUrl,
-        isDevelopmentPlaceholder: true,
-      });
-    }
+    // Local optimized storage
+    const uploadsDir = path.join(process.cwd(), "public", "uploads", "posts");
+    await fs.mkdir(uploadsDir, { recursive: true });
 
-    // TODO: Production upload implementation
-    // Example: Cloudinary upload
-    // const uploadResult = await cloudinary.uploader.upload(buffer);
-    // return NextResponse.json({ url: uploadResult.secure_url });
+    const ext = path.extname(file.name || "").toLowerCase() || ".png";
+    const safeExt = [".png", ".jpg", ".jpeg", ".webp", ".gif"].includes(ext)
+      ? ext
+      : ".png";
+    const fileName = `${Date.now()}-${crypto
+      .randomBytes(8)
+      .toString("hex")}${safeExt}`;
+    const filePath = path.join(uploadsDir, fileName);
 
-    const placeholderUrl = `https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800`;
+    await fs.writeFile(filePath, buffer);
+
+    const publicUrl = `/uploads/posts/${fileName}`;
+
     return NextResponse.json({
-      url: placeholderUrl,
-      warning: "Using placeholder - configure cloud storage for production",
+      url: publicUrl,
+      uploaded: true,
     });
   } catch (error: any) {
     console.error("❌ Upload error:", error);

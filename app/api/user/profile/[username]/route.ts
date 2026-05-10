@@ -7,7 +7,7 @@ import Comment from "@/models/Comment";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ username: string }> }
+  { params }: { params: Promise<{ username: string }> },
 ) {
   try {
     await connectDB();
@@ -20,7 +20,7 @@ export async function GET(
     }
 
     // Get user's posts
-    const posts = await Post.find({ author: user._id, status: "published" })
+    const posts = await Post.find({ author: user._id, status: "approved" })
       .populate("category", "name color")
       .sort({ createdAt: -1 })
       .lean();
@@ -58,7 +58,7 @@ export async function GET(
     console.error("Get user profile error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

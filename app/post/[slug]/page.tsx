@@ -25,6 +25,8 @@ export default function PostPage() {
     "normal" | "reader" | "summary" | "story"
   >("normal");
   const [loading, setLoading] = useState(true);
+  const [bookmarked, setBookmarked] = useState(false);
+  const [bookmarkLoading, setBookmarkLoading] = useState(false);
 
   useEffect(() => {
     if (slug) {
@@ -36,6 +38,7 @@ export default function PostPage() {
   useEffect(() => {
     if (post?._id) {
       fetchComments();
+      checkBookmark();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [post]);
@@ -74,6 +77,34 @@ export default function PostPage() {
       setComments(data);
     } catch (error) {
       console.error("Error fetching comments:", error);
+    }
+  };
+
+  const checkBookmark = async () => {
+    try {
+      const res = await fetch(`/api/bookmarks?postId=${post._id}`);
+      const data = await res.json();
+      setBookmarked(!!data.bookmarked);
+    } catch (error) {
+      console.error("Bookmark check failed", error);
+    }
+  };
+
+  const toggleBookmark = async () => {
+    if (!post?._id) return;
+    setBookmarkLoading(true);
+    try {
+      const res = await fetch("/api/bookmarks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ postId: post._id }),
+      });
+      const data = await res.json();
+      setBookmarked(!!data.bookmarked);
+    } catch (error) {
+      console.error("Bookmark toggle failed", error);
+    } finally {
+      setBookmarkLoading(false);
     }
   };
 
@@ -169,7 +200,13 @@ export default function PostPage() {
             <button className="p-2 rounded-full hover:bg-sage-lightest">
               <FaShare />
             </button>
-            <button className="p-2 rounded-full hover:bg-sage-lightest">
+            <button
+              className={`p-2 rounded-full hover:bg-sage-lightest ${
+                bookmarked ? "text-sage" : ""
+              }`}
+              onClick={toggleBookmark}
+              disabled={bookmarkLoading}
+            >
               <FaBookmark />
             </button>
           </div>
@@ -230,16 +267,18 @@ export default function PostPage() {
               readingMode === "normal" ? "lg:col-span-9" : "lg:col-span-12"
             }
           >
-            {readingMode === "summary" && post.aiSummary && (
+            {readingMode === "summary" && (post.summary || post.aiSummary) && (
               <Card className="p-8 mb-8 bg-gradient-sage text-white">
                 <h2 className="text-2xl font-bold mb-4">AI Summary</h2>
-                <p className="text-lg leading-relaxed">{post.aiSummary}</p>
+                <p className="text-lg leading-relaxed">
+                  {post.summary || post.aiSummary}
+                </p>
               </Card>
             )}
 
             {readingMode === "story" ? (
               <div className="story-container">
-                {post.content
+                {(post.story_version || post.content || "")
                   .split("\n\n")
                   .map((paragraph: string, index: number) => (
                     <div key={index} className="story-slide">
