@@ -1,0 +1,4 @@
+## 2024-05-24 - [XSS Fix]
+**Vulnerability:** A Cross-Site Scripting (XSS) vulnerability was found in `components/ReadMore.tsx` where user-provided HTML content (`fullContent`) was directly rendered using `dangerouslySetInnerHTML` without sanitization.
+**Learning:** In a Next.js SSR environment, direct rendering of unsanitized HTML presents a significant XSS risk. The lack of standard HTML sanitization at the component level allows arbitrary scripts to be executed if user input is not completely sterilized before rendering.
+**Prevention:** Always sanitize any dynamic HTML content before injecting it into the DOM. For SSR frameworks like Next.js, use `isomorphic-dompurify` (instead of standard `dompurify`) to safely perform DOM purification on both the server and client without encountering `window is not defined` errors.
