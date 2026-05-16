@@ -1,0 +1,4 @@
+## 2026-05-16 - [Fix Hardcoded JWT Secret Fallback]
+**Vulnerability:** A hardcoded fallback ("your-secret-key") was used for `JWT_SECRET` in `lib/utils.ts`. This meant that if the `JWT_SECRET` environment variable wasn't explicitly set, the application would default to using an easily guessable secret for signing and verifying JSON Web Tokens (JWTs).
+**Learning:** This is a CRITICAL security vulnerability. An attacker who knows this common default secret can easily forge administrative or user tokens, leading to an authentication bypass and complete system compromise. The use of a predictable default negates the security provided by JWTs entirely.
+**Prevention:** To prevent this, always explicitly verify the presence of critical environment variables like `JWT_SECRET`. Do not use default fallbacks. If the variable is undefined, throw an explicit error to prevent the application from silently failing in an insecure state.
