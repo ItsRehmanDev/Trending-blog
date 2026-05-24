@@ -37,7 +37,7 @@
     "lowlight": "^3.3.0",
     "lucide-react": "^0.554.0",
     "mongodb": "^7.0.0",
-    "mongoose": "^8.8.1",
+    "mongoose": "^8.24.0",
     "multer": "^1.4.5-lts.1",
     "next": "15.5.9",
     "next-auth": "^4.24.13",
