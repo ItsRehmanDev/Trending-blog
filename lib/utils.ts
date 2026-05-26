@@ -1,7 +1,12 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
+// Security Fix: Removed hardcoded fallback secret to prevent critical credential exposure.
+// Failing securely is preferred over falling back to a default secret.
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error("JWT_SECRET environment variable is not defined");
+}
 
 // Input ko sanitize karta hai - XSS attacks se bachne ke liye
 export const sanitizeInput = (input: string): string => {
