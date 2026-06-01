@@ -1,7 +1,14 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
+// Helper function to get JWT secret safely without insecure fallbacks
+export const getJwtSecret = (): string => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length === 0) {
+    throw new Error("Missing JWT_SECRET environment variable");
+  }
+  return secret;
+};
 
 // Input ko sanitize karta hai - XSS attacks se bachne ke liye
 export const sanitizeInput = (input: string): string => {
@@ -61,7 +68,7 @@ export const generateToken = (
       role,
       iat: Math.floor(Date.now() / 1000),
     },
-    JWT_SECRET,
+    getJwtSecret(),
     { expiresIn: "7d" },
   );
 };
@@ -70,7 +77,7 @@ export const verifyToken = (
   token: string,
 ): { userId: string; role?: string } | null => {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as {
+    const decoded = jwt.verify(token, getJwtSecret()) as {
       userId: string;
       role?: string;
     };
