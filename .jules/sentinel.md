@@ -1,0 +1,4 @@
+## 2024-06-02 - [Fix hardcoded JWT secret fallback]
+**Vulnerability:** Found a hardcoded secret fallback (`your-secret-key`) used in the `generateToken` and `verifyToken` JWT functions in `lib/utils.ts`. If the `JWT_SECRET` environment variable wasn`t set, an attacker could forge administrative tokens.
+**Learning:** Hardcoded fallbacks undermine environment security and must not be used for critical security keys. The Next.js static generation might need careful getter patterns to avoid build failures, so instead of failing immediately at module load time if the environment variable is missing, I wrapped the check inside a function `getJwtSecret()`.
+**Prevention:** Avoid defining default fallbacks for secrets. Enforce required environment variables using strict validation or getter functions.
