@@ -167,11 +167,42 @@ export async function PUT(
     }
 
     // Update the post
-    // Note: We should ideally validate 'data' here too, but for now relying on Mongoose schema validation for type safety
+    // Security: Whitelist allowed fields to prevent Mass Assignment and IDOR vulnerabilities
+    const allowedFields = [
+      "title",
+      "content",
+      "excerpt",
+      "summary",
+      "story_version",
+      "thumbnail",
+      "thumbnail_url",
+      "category",
+      "tags",
+      "metaDescription",
+      "metaKeywords",
+      "seo",
+      "aiSummary"
+    ];
+
+    const updateData: any = {};
+    for (const field of allowedFields) {
+      if (data[field] !== undefined) {
+        updateData[field] = data[field];
+      }
+    }
+
+    // Only admins can update sensitive fields
+    if (userRole === "admin") {
+      if (data.status !== undefined) updateData.status = data.status;
+      if (data.featured !== undefined) updateData.featured = data.featured;
+      if (data.publishedAt !== undefined) updateData.publishedAt = data.publishedAt;
+      if (data.rejection_reason !== undefined) updateData.rejection_reason = data.rejection_reason;
+    }
+
     if (isObjectId) {
       post = await Post.findByIdAndUpdate(
         id,
-        { ...data, updatedAt: new Date() },
+        { ...updateData, updatedAt: new Date() },
         { new: true }
       )
         .populate("author", "username avatar")
@@ -179,7 +210,7 @@ export async function PUT(
     } else {
       post = await Post.findOneAndUpdate(
         { slug: id },
-        { ...data, updatedAt: new Date() },
+        { ...updateData, updatedAt: new Date() },
         { new: true }
       )
         .populate("author", "username avatar")
