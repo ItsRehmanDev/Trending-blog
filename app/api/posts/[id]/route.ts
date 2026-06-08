@@ -166,12 +166,37 @@ export async function PUT(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    // Extract only allowed fields to prevent Mass Assignment
+    const updateData: any = {
+      title: data.title,
+      content: data.content,
+      excerpt: data.excerpt,
+      thumbnail: data.thumbnail,
+      summary: data.summary,
+      story_version: data.story_version,
+      category: data.category,
+      tags: data.tags,
+      metaDescription: data.metaDescription,
+      updatedAt: new Date(),
+    };
+
+    // Remove undefined fields to avoid overwriting with null/undefined
+    Object.keys(updateData).forEach(
+      (key) => updateData[key] === undefined && delete updateData[key]
+    );
+
+    // Only allow admin to update sensitive fields
+    if (userRole === "admin") {
+      if (data.status !== undefined) updateData.status = data.status;
+      if (data.featured !== undefined) updateData.featured = data.featured;
+    }
+
     // Update the post
     // Note: We should ideally validate 'data' here too, but for now relying on Mongoose schema validation for type safety
     if (isObjectId) {
       post = await Post.findByIdAndUpdate(
         id,
-        { ...data, updatedAt: new Date() },
+        updateData,
         { new: true }
       )
         .populate("author", "username avatar")
@@ -179,7 +204,7 @@ export async function PUT(
     } else {
       post = await Post.findOneAndUpdate(
         { slug: id },
-        { ...data, updatedAt: new Date() },
+        updateData,
         { new: true }
       )
         .populate("author", "username avatar")
