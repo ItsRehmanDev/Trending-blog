@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
+import DOMPurify from "isomorphic-dompurify";
 
 interface ReadMoreProps {
   excerpt: string;
@@ -60,7 +61,7 @@ export default function ReadMore({
           >
             <div
               className="prose dark:prose-invert max-w-none mb-3"
-              dangerouslySetInnerHTML={{ __html: fullContent }}
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(fullContent) }}
             />
             <motion.button
               whileHover={{ scale: 1.05 }}
