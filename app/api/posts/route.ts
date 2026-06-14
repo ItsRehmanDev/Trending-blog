@@ -11,6 +11,7 @@ import {
   generateSlug,
   generateExcerpt,
   extractKeywords,
+  escapeRegex,
   generateAISummary,
   sanitizeInput,
 } from "@/lib/utils";
@@ -124,11 +125,11 @@ export async function GET(request: NextRequest) {
     }
 
     if (search) {
-      const sanitizedSearch = sanitizeInput(search);
+      const sanitizedSearch = escapeRegex(sanitizeInput(search));
       const authorIds: mongoose.Types.ObjectId[] = [];
       if (author) {
         const authorMatches = await User.find({
-          username: { $regex: author, $options: "i" },
+          username: { $regex: escapeRegex(author), $options: "i" },
         }).select("_id");
         authorIds.push(...authorMatches.map((u) => u._id));
       }
