@@ -1,0 +1,4 @@
+## 2024-05-24 - [Mass Assignment Risk in PUT /api/posts/[id]]
+**Vulnerability:** Found a Mass Assignment (Object Injection) vulnerability in the post update handler (`app/api/posts/[id]/route.ts`) where the entire raw request body (`data`) was directly passed into Mongoose `findByIdAndUpdate`/`findOneAndUpdate` methods without explicit allowlisting of safe properties.
+**Learning:** Bypassing explicit property whitelisting when saving/updating Mongoose models introduces significant privilege escalation and Object Injection vulnerabilities (IDOR).
+**Prevention:** To prevent Mass Assignment and IDOR vulnerabilities in the codebase, always explicitly filter incoming request bodies using a whitelist of allowed fields before passing data to Mongoose database update methods. Do not use the raw `...data` spread operator.
