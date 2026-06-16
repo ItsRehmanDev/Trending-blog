@@ -3,6 +3,11 @@ import bcrypt from "bcryptjs";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
+// Escapes regex characters to prevent ReDoS and NoSQL Injection
+export const escapeRegex = (input: string): string => {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
 // Input ko sanitize karta hai - XSS attacks se bachne ke liye
 export const sanitizeInput = (input: string): string => {
   return input.trim().replace(/[<>]/g, "");
