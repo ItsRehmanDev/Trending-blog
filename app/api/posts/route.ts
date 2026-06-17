@@ -13,6 +13,7 @@ import {
   extractKeywords,
   generateAISummary,
   sanitizeInput,
+  escapeRegex,
 } from "@/lib/utils";
 import { cache, getCacheKey } from "@/lib/cache";
 import { z } from "zod";
@@ -124,11 +125,14 @@ export async function GET(request: NextRequest) {
     }
 
     if (search) {
-      const sanitizedSearch = sanitizeInput(search);
+      // Escape search to prevent NoSQL Injection / ReDoS
+      const sanitizedSearch = escapeRegex(sanitizeInput(search));
       const authorIds: mongoose.Types.ObjectId[] = [];
       if (author) {
+        // Escape author parameter to prevent NoSQL Injection / ReDoS
+        const safeAuthor = escapeRegex(author);
         const authorMatches = await User.find({
-          username: { $regex: author, $options: "i" },
+          username: { $regex: safeAuthor, $options: "i" },
         }).select("_id");
         authorIds.push(...authorMatches.map((u) => u._id));
       }
