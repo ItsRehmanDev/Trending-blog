@@ -1,0 +1,4 @@
+## 2025-02-24 - [Fix Mass Assignment in Post Updates]
+**Vulnerability:** A Mass Assignment vulnerability was identified in `app/api/posts/[id]/route.ts`. The PUT handler was directly spreading the incoming request body (`...data`) into `Post.findByIdAndUpdate`, allowing any authorized user to update restricted fields like `status` (auto-approving a pending post) or `featured`.
+**Learning:** In Mongoose-based Next.js applications, relying solely on schema validations is insufficient when updates are open-ended. Direct object spreads into DB update commands introduce critical access control flaws.
+**Prevention:** Always use strict explicit property whitelisting when updating database records from user-supplied data, ensuring sensitive fields (e.g., `status`, `featured`) are only assigned after explicitly verifying admin privileges.
