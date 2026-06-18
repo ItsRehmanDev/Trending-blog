@@ -13,6 +13,7 @@ import {
   extractKeywords,
   generateAISummary,
   sanitizeInput,
+  escapeRegex,
 } from "@/lib/utils";
 import { cache, getCacheKey } from "@/lib/cache";
 import { z } from "zod";
@@ -125,20 +126,22 @@ export async function GET(request: NextRequest) {
 
     if (search) {
       const sanitizedSearch = sanitizeInput(search);
+      const escapedSearch = escapeRegex(sanitizedSearch);
       const authorIds: mongoose.Types.ObjectId[] = [];
       if (author) {
+        const escapedAuthor = escapeRegex(author);
         const authorMatches = await User.find({
-          username: { $regex: author, $options: "i" },
+          username: { $regex: escapedAuthor, $options: "i" },
         }).select("_id");
         authorIds.push(...authorMatches.map((u) => u._id));
       }
 
       query.$or = [
-        { title: { $regex: sanitizedSearch, $options: "i" } },
-        { content: { $regex: sanitizedSearch, $options: "i" } },
-        { summary: { $regex: sanitizedSearch, $options: "i" } },
-        { story_version: { $regex: sanitizedSearch, $options: "i" } },
-        { metaKeywords: { $regex: sanitizedSearch, $options: "i" } },
+        { title: { $regex: escapedSearch, $options: "i" } },
+        { content: { $regex: escapedSearch, $options: "i" } },
+        { summary: { $regex: escapedSearch, $options: "i" } },
+        { story_version: { $regex: escapedSearch, $options: "i" } },
+        { metaKeywords: { $regex: escapedSearch, $options: "i" } },
       ];
 
       if (authorIds.length) {
