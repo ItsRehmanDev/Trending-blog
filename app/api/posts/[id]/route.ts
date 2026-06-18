@@ -168,10 +168,42 @@ export async function PUT(
 
     // Update the post
     // Note: We should ideally validate 'data' here too, but for now relying on Mongoose schema validation for type safety
+
+    // 🛡️ Sentinel: Fix Mass Assignment vulnerability
+    // Whitelist allowed fields to prevent modification of sensitive data (views, likes, author, etc.)
+    const updateData: any = {
+      title: data.title,
+      slug: data.slug,
+      content: data.content,
+      excerpt: data.excerpt,
+      summary: data.summary,
+      story_version: data.story_version,
+      thumbnail_url: data.thumbnail_url,
+      category: data.category,
+      tags: data.tags,
+      metaDescription: data.metaDescription,
+      metaKeywords: data.metaKeywords,
+      readingTime: data.readingTime,
+      seo: data.seo,
+      updatedAt: new Date(),
+    };
+
+    // Remove undefined fields so they aren't overridden with undefined
+    Object.keys(updateData).forEach(
+      (key) => updateData[key] === undefined && delete updateData[key]
+    );
+
+    // Only admins can modify sensitive fields like status, featured, and rejection_reason
+    if (userRole === "admin") {
+      if (data.status !== undefined) updateData.status = data.status;
+      if (data.featured !== undefined) updateData.featured = data.featured;
+      if (data.rejection_reason !== undefined) updateData.rejection_reason = data.rejection_reason;
+    }
+
     if (isObjectId) {
       post = await Post.findByIdAndUpdate(
         id,
-        { ...data, updatedAt: new Date() },
+        { $set: updateData },
         { new: true }
       )
         .populate("author", "username avatar")
@@ -179,7 +211,7 @@ export async function PUT(
     } else {
       post = await Post.findOneAndUpdate(
         { slug: id },
-        { ...data, updatedAt: new Date() },
+        { $set: updateData },
         { new: true }
       )
         .populate("author", "username avatar")
