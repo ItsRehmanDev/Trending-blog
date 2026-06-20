@@ -8,6 +8,11 @@ export const sanitizeInput = (input: string): string => {
   return input.trim().replace(/[<>]/g, "");
 };
 
+// Escapes special characters to prevent ReDoS and NoSQL Injection
+export const escapeRegex = (string: string): string => {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // $& means the whole matched string
+};
+
 // Email format check karta hai
 export const isValidEmail = (email: string): boolean => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
