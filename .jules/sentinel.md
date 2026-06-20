@@ -1,0 +1,4 @@
+## 2023-10-27 - [CRITICAL] Prevent NoSQL Injection and ReDoS in MongoDB $regex queries
+**Vulnerability:** Unsanitized user inputs (`author` and `search` parameters) were directly passed into MongoDB `$regex` queries without escaping special characters. This allowed attackers to craft malicious payloads containing regex metacharacters, potentially causing Regular Expression Denial of Service (ReDoS) or bypassing intended query logic (NoSQL Injection).
+**Learning:** MongoDB's `$regex` operator evaluates regular expressions. If an attacker controls the regex string and it's not escaped, they can inject complex, nested patterns that take exponential time to evaluate, crashing the database server.
+**Prevention:** Always escape user input before using it in a `$regex` operation. A utility function `escapeRegex` (e.g., `string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")`) must be used to sanitize inputs used in regex contexts.
