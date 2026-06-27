@@ -167,11 +167,43 @@ export async function PUT(
     }
 
     // Update the post
-    // Note: We should ideally validate 'data' here too, but for now relying on Mongoose schema validation for type safety
+    // Prevent Mass Assignment by explicitly whitelisting allowed fields
+    const allowedFields = [
+      "title",
+      "content",
+      "excerpt",
+      "summary",
+      "story_version",
+      "thumbnail_url",
+      "category",
+      "tags",
+      "seo",
+      "audioVersion",
+      "publishedAt",
+    ];
+
+    const updateData: any = { updatedAt: new Date() };
+
+    allowedFields.forEach((field) => {
+      if (data[field] !== undefined) {
+        updateData[field] = data[field];
+      }
+    });
+
+    // Only allow admins to update sensitive fields
+    if (userRole === "admin") {
+      const adminFields = ["status", "featured"];
+      adminFields.forEach((field) => {
+        if (data[field] !== undefined) {
+          updateData[field] = data[field];
+        }
+      });
+    }
+
     if (isObjectId) {
       post = await Post.findByIdAndUpdate(
         id,
-        { ...data, updatedAt: new Date() },
+        updateData,
         { new: true }
       )
         .populate("author", "username avatar")
@@ -179,7 +211,7 @@ export async function PUT(
     } else {
       post = await Post.findOneAndUpdate(
         { slug: id },
-        { ...data, updatedAt: new Date() },
+        updateData,
         { new: true }
       )
         .populate("author", "username avatar")

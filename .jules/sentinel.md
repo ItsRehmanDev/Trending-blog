@@ -1,0 +1,4 @@
+## 2024-06-27 - Mass Assignment in Post Updates
+**Vulnerability:** Found a Mass Assignment (Insecure Direct Object Reference) vulnerability in `app/api/posts/[id]/route.ts`. The `PUT` endpoint was updating posts by directly passing the parsed request body using `{ ...data }` to `Post.findByIdAndUpdate` and `Post.findOneAndUpdate`.
+**Learning:** This allowed any post author (even non-admins) to send arbitrary JSON payloads to overwrite sensitive database fields (such as `status`, `featured`, `likes`, `views`, etc.) that they were not authorized to modify.
+**Prevention:** Always explicitly whitelist incoming request payload fields before passing them to database update operations like `findByIdAndUpdate`. Only gate sensitive fields behind strict authorization checks (e.g., checking `userRole === 'admin'`).
