@@ -1,0 +1,4 @@
+## 2024-05-24 - Mass Assignment Vulnerability in Post Updates
+**Vulnerability:** The PUT endpoint for `/api/posts/[id]` directly spreads `...data` from the request body into Mongoose's `findByIdAndUpdate` and `findOneAndUpdate` methods, allowing any user (including non-admins) to modify restricted fields such as `status`, `views`, `likes`, `featured`, and others.
+**Learning:** Using the ES6 spread operator for database updates without explicit property filtering blindly trusts client input, leading to Mass Assignment and IDOR vulnerabilities, especially bypassing role-based authorization constraints.
+**Prevention:** Always filter incoming request bodies using a whitelist of allowed fields before passing data to Mongoose database update methods. Specifically gate sensitive model fields by checking the user's role authorization (e.g., `userRole === 'admin'`) before including them in the database update query.
