@@ -1,8 +1,6 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
-
 // Input ko sanitize karta hai - XSS attacks se bachne ke liye
 export const sanitizeInput = (input: string): string => {
   return input.trim().replace(/[<>]/g, "");
@@ -55,13 +53,18 @@ export const generateToken = (
   userId: string,
   role: string = "user",
 ): string => {
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret) {
+    throw new Error("JWT_SECRET environment variable is missing");
+  }
+
   return jwt.sign(
     {
       userId,
       role,
       iat: Math.floor(Date.now() / 1000),
     },
-    JWT_SECRET,
+    jwtSecret,
     { expiresIn: "7d" },
   );
 };
@@ -69,8 +72,14 @@ export const generateToken = (
 export const verifyToken = (
   token: string,
 ): { userId: string; role?: string } | null => {
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret) {
+    console.error("JWT_SECRET environment variable is missing");
+    return null;
+  }
+
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as {
+    const decoded = jwt.verify(token, jwtSecret) as {
       userId: string;
       role?: string;
     };
