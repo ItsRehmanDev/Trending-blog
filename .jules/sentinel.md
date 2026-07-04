@@ -1,0 +1,4 @@
+## 2024-11-20 - Mass Assignment in Mongoose Updates
+**Vulnerability:** A Mass Assignment vulnerability was identified in `app/api/posts/[id]/route.ts`. The `PUT` request handler passed the spread operator `...data` from the request body directly into `Post.findByIdAndUpdate`. This allowed unauthorized authors to update protected fields such as `status` (bypassing moderation) and `featured`.
+**Learning:** When using Mongoose update functions (like `findByIdAndUpdate` or `findOneAndUpdate`), using raw spread operators against unvalidated/unfiltered incoming payloads creates critical Mass Assignment or IDOR risks.
+**Prevention:** Always explicitly build an `updateData` object, whitelisting only allowed fields from the request body. Sensitive fields (e.g., `status`, `featured`) must be strictly gated behind role authorization checks (e.g., `userRole === 'admin'`) before inclusion in the update payload.
