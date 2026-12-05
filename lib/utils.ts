@@ -1,11 +1,12 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import DOMPurify from "isomorphic-dompurify";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
 // Input ko sanitize karta hai - XSS attacks se bachne ke liye
 export const sanitizeInput = (input: string): string => {
-  return input.trim().replace(/[<>]/g, "");
+  return DOMPurify.sanitize(input.trim());
 };
 
 // Email format check karta hai
